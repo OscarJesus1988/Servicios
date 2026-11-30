@@ -20,11 +20,29 @@ const connectionStatus =
 const userName =
     document.getElementById("user-name");
 
+const areaTitle =
+    document.getElementById("area-title");
+
 const logoutButton =
     document.getElementById("logout-button");
 
 const appVersion =
     document.getElementById("app-version");
+
+const adminLoginForm =
+    document.getElementById("admin-login-form");
+
+const adminEmail =
+    document.getElementById("admin-email");
+
+const adminPassword =
+    document.getElementById("admin-password");
+
+const adminLoginButton =
+    document.getElementById("admin-login-button");
+
+const loginMessage =
+    document.getElementById("login-message");
 
 // ==========================================
 // VERSION DE LA APLICACION
@@ -56,8 +74,15 @@ function showError(message) {
 
 }
 
+function showLoginMessage(message) {
+
+    loginMessage.textContent = message;
+    loginMessage.className = "status-error";
+
+}
+
 // ==========================================
-// COMPROBAR CONEXION CON SUPABASE
+// COMPROBAR CONEXION
 // ==========================================
 
 async function checkConnection() {
@@ -76,17 +101,54 @@ async function checkConnection() {
     if (!response.ok) {
 
         throw new Error(
-            `Error de conexion: ${response.status}`
+            `Error de conexión: ${response.status}`
         );
 
     }
 
-    return true;
+}
+
+// ==========================================
+// COMPROBAR PERMISOS DEL ADMINISTRADOR
+// ==========================================
+
+async function checkAdministrator(userId) {
+
+    const { data, error } = await supabase
+        .from("administrators")
+        .select("id")
+        .eq("auth_user_id", userId)
+        .eq("active", true)
+        .maybeSingle();
+
+    if (error) {
+
+        throw error;
+
+    }
+
+    return data !== null;
 
 }
 
 // ==========================================
-// COMPROBAR IDENTIDAD DEL USUARIO
+// MOSTRAR AREA DE ADMINISTRACION
+// ==========================================
+
+function showAdministrator() {
+
+    areaTitle.textContent =
+        "Panel de administración";
+
+    userName.textContent =
+        "Administrador general. Acceso autorizado.";
+
+    showScreen(appScreen);
+
+}
+
+// ==========================================
+// COMPROBAR SESION EXISTENTE
 // ==========================================
 
 async function checkUser() {
@@ -102,10 +164,7 @@ async function checkUser() {
 
     if (!data.session) {
 
-        userName.textContent = "";
-
         showScreen(loginScreen);
-
         return;
 
     }
@@ -115,26 +174,132 @@ async function checkUser() {
 
     if (identityError || !identity.user) {
 
-        await supabase.auth.signOut({
-            scope: "local"
-        });
+        throw new Error(
+            "No se ha podido verificar la identidad."
+        );
+
+    }
+
+    const authorized = await checkAdministrator(
+        identity.user.id
+    );
+
+    if (!authorized) {
+
+        const { error: logoutError } =
+            await supabase.auth.signOut({
+                scope: "local"
+            });
+
+        if (logoutError) throw logoutError;
 
         showScreen(loginScreen);
+
+        showLoginMessage(
+            "Esta cuenta no tiene acceso autorizado."
+        );
 
         return;
 
     }
 
-    // Pantalla provisional.
-    // Los permisos y el perfil se comprobaran
-    // en una fase posterior.
-
-    userName.textContent =
-        "Sesion autenticada. Area en desarrollo.";
-
-    showScreen(appScreen);
+    showAdministrator();
 
 }
+
+// ==========================================
+// INICIO DE SESION DEL ADMINISTRADOR
+// ==========================================
+
+adminLoginForm.addEventListener(
+    "submit",
+    async (event) => {
+
+        event.preventDefault();
+
+        if (adminLoginButton.disabled) return;
+
+        adminLoginButton.disabled = true;
+
+        loginMessage.textContent = "";
+
+        try {
+
+            const { data, error } =
+                await supabase.auth.signInWithPassword({
+
+                    email: adminEmail.value.trim(),
+
+                    password: adminPassword.value
+
+                });
+
+            if (error || !data.user) {
+
+                showLoginMessage(
+                    "No se ha podido iniciar sesión. " +
+                    "Comprueba tus credenciales."
+                );
+
+                return;
+
+            }
+
+            const authorized =
+                await checkAdministrator(data.user.id);
+
+            if (!authorized) {
+
+                const { error: logoutError } =
+                    await supabase.auth.signOut({
+                        scope: "local"
+                    });
+
+                if (logoutError) throw logoutError;
+
+                showLoginMessage(
+                    "Esta cuenta no tiene permisos " +
+                    "de administrador."
+                );
+
+                return;
+
+            }
+
+            adminLoginForm.reset();
+
+            showAdministrator();
+
+        } catch (error) {
+
+            try {
+
+                await supabase.auth.signOut({
+                    scope: "local"
+                });
+
+            } catch {
+
+                // Mantener el acceso bloqueado.
+
+            }
+
+            showScreen(loginScreen);
+
+            showLoginMessage(
+                "No se ha podido verificar el acceso."
+            );
+
+        } finally {
+
+            adminPassword.value = "";
+
+            adminLoginButton.disabled = false;
+
+        }
+
+    }
+);
 
 // ==========================================
 // CERRAR SESION
@@ -153,20 +318,21 @@ logoutButton.addEventListener(
                     scope: "local"
                 });
 
-            if (error) {
-
-                throw error;
-
-            }
+            if (error) throw error;
 
             userName.textContent = "";
+
+            loginMessage.textContent = "";
+
+            adminLoginForm.reset();
 
             showScreen(loginScreen);
 
         } catch (error) {
 
             showError(
-                "No se ha podido cerrar la sesion."
+                "No se ha podido cerrar la sesión. " +
+                "Vuelve a intentarlo recargando la página."
             );
 
         } finally {
@@ -187,30 +353,21 @@ async function initializeApp() {
     showScreen(loadingScreen);
 
     connectionStatus.textContent =
-        "Comprobando conexion con Supabase...";
+        "Comprobando conexión con Supabase...";
 
     try {
 
         await checkConnection();
 
-        connectionStatus.textContent =
-            "Conexion establecida correctamente.";
-
-        connectionStatus.className =
-            "status-success";
-
         await checkUser();
+
+        adminLoginButton.disabled = false;
 
     } catch (error) {
 
-        console.error(
-            "Error de inicializacion:",
-            error
-        );
-
         showError(
             "No se ha podido iniciar SERVICIOS. " +
-            "Comprueba tu conexion a Internet " +
+            "Comprueba tu conexión a Internet " +
             "y vuelve a intentarlo."
         );
 
