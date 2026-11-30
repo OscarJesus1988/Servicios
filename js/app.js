@@ -1,5 +1,9 @@
 import { CONFIG } from "./config.js";
 import { supabase } from "./supabase.js";
+import {
+    mountAdminPanel,
+    unmountAdminPanel
+} from "./admin/panel.js";
 
 // ==========================================
 // ELEMENTOS DE LA INTERFAZ
@@ -56,7 +60,10 @@ appVersion.textContent =
 // ==========================================
 
 function showScreen(screen) {
-
+    if (screen !== appScreen) {
+        unmountAdminPanel();
+    }
+    
     loadingScreen.hidden = true;
     loginScreen.hidden = true;
     appScreen.hidden = true;
@@ -138,12 +145,16 @@ async function checkAdministrator(userId) {
 function showAdministrator() {
 
     areaTitle.textContent =
-        "Panel de administración";
+        "Área de administración";
 
     userName.textContent =
         "Administrador general. Acceso autorizado.";
 
     showScreen(appScreen);
+
+    mountAdminPanel(
+        document.getElementById("admin-panel")
+    );
 
 }
 
@@ -310,7 +321,8 @@ logoutButton.addEventListener(
     async () => {
 
         logoutButton.disabled = true;
-
+        unmountAdminPanel();
+        
         try {
 
             const { error } =
