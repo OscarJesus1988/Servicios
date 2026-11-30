@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#172554">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>SERVICIOS</title>
+
+    <link rel="stylesheet" href="./css/styles.css">
+
+</head>
+
+<body>
+
+    <header class="app-header">
+
+        <h1>SERVICIOS</h1>
+
+        <p>Gestión de nombramientos</p>
+
+    </header>
+
+    <main class="app-container">
+
+        <section id="loading-screen" class="panel">
+
+            <h2>Iniciando aplicación</h2>
+
+            <p id="connection-status"
+               role="status"
+               aria-live="polite">
+
+                Comprobando conexión...
+
+            </p>
+
+        </section>
+
+        <section id="login-screen"
+                 class="panel"
+                 hidden>
+
+            <h2>Acceso restringido</h2>
+
+            <p>
+                Para acceder a SERVICIOS necesitas
+                una invitación del administrador.
+            </p>
+
+        </section>
+
+        <section id="app-screen"
+                 class="panel"
+                 hidden>
+
+            <h2>Área de usuario</h2>
+
+            <p id="user-name"></p>
+
+            <button id="logout-button" type="button">
+                Cerrar sesión
+            </button>
+
+        </section>
+
+    </main>
+
+    <footer class="app-footer">
+
+        <p id="app-version"></p>
+
+    </footer>
+
+    <script type="module" src="./js/app.js"></script>
+
+</body>
+
+</html>
