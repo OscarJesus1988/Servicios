@@ -37,9 +37,7 @@
             <p id="connection-status"
                role="status"
                aria-live="polite">
-
                 Comprobando conexión...
-
             </p>
 
         </section>
@@ -55,13 +53,53 @@
                 una invitación del administrador.
             </p>
 
+            <details class="admin-access">
+
+                <summary>Acceso del administrador</summary>
+
+                <form id="admin-login-form">
+
+                    <label for="admin-email">
+                        Correo electrónico
+                    </label>
+
+                    <input
+                        id="admin-email"
+                        type="email"
+                        autocomplete="username"
+                        required>
+
+                    <label for="admin-password">
+                        Contraseña
+                    </label>
+
+                    <input
+                        id="admin-password"
+                        type="password"
+                        autocomplete="current-password"
+                        required>
+
+                    <button id="admin-login-button"
+                            type="submit"
+                            disabled>
+                        Iniciar sesión
+                    </button>
+
+                    <p id="login-message"
+                       role="status"
+                       aria-live="polite"></p>
+
+                </form>
+
+            </details>
+
         </section>
 
         <section id="app-screen"
                  class="panel"
                  hidden>
 
-            <h2>Área de usuario</h2>
+            <h2 id="area-title">Área de usuario</h2>
 
             <p id="user-name"></p>
 
