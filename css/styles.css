@@ -837,3 +837,188 @@ button:focus-visible {
     }
 
 }
+
+/* ==========================================
+   ASISTENTE DE CONFIGURACION DE SERVICIOS
+   ========================================== */
+
+.service-wizard {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+/* CABECERA DEL ASISTENTE */
+
+.wizard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.wizard-header h2 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 22px;
+}
+
+.wizard-header button {
+    font-size: 13px;
+}
+
+/* INDICADOR DE PROGRESO */
+
+.wizard-progress-text {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.wizard-progress {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+}
+
+.wizard-progress-segment {
+    flex: 1;
+    height: 7px;
+    border-radius: 10px;
+    background: var(--color-border);
+}
+
+.wizard-progress-segment.current {
+    background: var(--color-secondary);
+}
+
+/* ETAPAS DEL ASISTENTE */
+
+.wizard-steps {
+    display: grid;
+    grid-template-columns: repeat(
+        2, minmax(0, 1fr)
+    );
+    gap: 10px;
+}
+
+.wizard-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 12px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.wizard-step.current {
+    background: #e0e7ff;
+    border-color: #a5b4fc;
+    color: var(--color-primary);
+    font-weight: bold;
+}
+
+.wizard-step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--color-border);
+    color: var(--color-muted);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.wizard-step.current .wizard-step-number {
+    background: var(--color-secondary);
+    color: #ffffff;
+}
+
+/* CONTENIDO DE CADA ETAPA */
+
+.wizard-content {
+    min-width: 0;
+}
+
+.wizard-content .service-form-section {
+    margin: 0;
+}
+
+.wizard-content .service-form-actions {
+    justify-content: space-between;
+}
+
+/* SELECTORES DE LOS FORMULARIOS */
+
+.service-form select {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.service-form select:focus {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 1px;
+}
+
+.service-form select:disabled {
+    background: var(--color-background);
+    cursor: not-allowed;
+}
+
+/* ADAPTACION A MOVILES */
+
+@media (max-width: 600px) {
+
+    .service-wizard {
+        gap: 14px;
+    }
+
+    .wizard-header h2 {
+        font-size: 19px;
+    }
+
+    .wizard-header button {
+        width: 100%;
+    }
+
+    .wizard-steps {
+        gap: 6px;
+    }
+
+    .wizard-step {
+        padding: 8px;
+        gap: 6px;
+        font-size: 11px;
+        overflow-wrap: anywhere;
+    }
+
+    .wizard-step-number {
+        width: 22px;
+        height: 22px;
+        font-size: 11px;
+    }
+
+    .wizard-progress {
+        gap: 4px;
+    }
+
+}
