@@ -6,6 +6,10 @@ import {
     renderServiceForm
 } from "./service-form.js";
 
+import {
+    renderServiceWizard
+} from "./service-wizard.js";
+
 // ==========================================
 // SERVICIOS - Apartado de gestion
 // ==========================================
@@ -20,6 +24,8 @@ export function renderManagement(
     // ======================================
 
     async function showServices(messageText = "") {
+
+        if (!container.isConnected) return;
 
         const section = document.createElement("section");
 
@@ -67,7 +73,21 @@ export function renderManagement(
 
         container.replaceChildren(section);
 
-        await renderServicesList(listContainer);
+        await renderServicesList(
+
+            listContainer,
+
+            serviceId => {
+
+                if (listContainer.isConnected) {
+
+                    showConfiguration(serviceId);
+
+                }
+
+            }
+
+        );
 
     }
 
@@ -76,6 +96,8 @@ export function renderManagement(
     // ======================================
 
     function showCreateForm() {
+
+        if (!container.isConnected) return;
 
         renderServiceForm(
 
@@ -88,6 +110,30 @@ export function renderManagement(
                 );
 
             },
+
+            () => {
+
+                showServices();
+
+            }
+
+        );
+
+    }
+
+    // ======================================
+    // MOSTRAR ASISTENTE DE CONFIGURACION
+    // ======================================
+
+    function showConfiguration(serviceId) {
+
+        if (!container.isConnected) return;
+
+        renderServiceWizard(
+
+            container,
+
+            serviceId,
 
             () => {
 
