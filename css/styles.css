@@ -641,3 +641,199 @@ button:focus-visible {
     }
 
 }
+
+/* ==========================================
+   GESTION DE SERVICIOS
+   ========================================== */
+
+.services-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.services-toolbar h2 {
+    margin: 0;
+}
+
+/* LISTADO DE SERVICIOS */
+
+.services-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        2, minmax(0, 1fr)
+    );
+    gap: 16px;
+}
+
+.service-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+    padding: 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.service-card h3 {
+    margin: 0;
+    color: var(--color-primary);
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.service-card small {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.service-card button {
+    width: 100%;
+    margin-top: auto;
+}
+
+/* ESTADOS DE LOS SERVICIOS */
+
+.service-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.service-status-draft {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.service-status-active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.service-status-archived {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+/* FORMULARIO DE CREACION */
+
+.service-form-section {
+    padding: 24px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+}
+
+.service-form-section > p {
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+.service-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 600px;
+    margin-top: 24px;
+}
+
+.service-form label {
+    color: var(--color-primary);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.service-form input {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 16px;
+}
+
+.service-form input:focus {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 1px;
+}
+
+.service-form input:disabled {
+    background: var(--color-background);
+}
+
+.service-form small {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.service-form-message {
+    margin: 0;
+    font-size: 14px;
+}
+
+.service-form p:empty {
+    display: none;
+}
+
+.service-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+/* BOTONES SECUNDARIOS */
+
+.secondary-button {
+    background: var(--color-surface);
+    color: var(--color-primary);
+    border: 1px solid var(--color-border);
+}
+
+.secondary-button:hover:not(:disabled) {
+    background: var(--color-background);
+    color: var(--color-primary);
+}
+
+/* ADAPTACION A MOVILES */
+
+@media (max-width: 600px) {
+
+    .services-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .service-card {
+        padding: 16px;
+    }
+
+    .service-form-section {
+        padding: 16px;
+    }
+
+    .service-form-actions {
+        flex-direction: column;
+    }
+
+    .service-form-actions button {
+        width: 100%;
+    }
+
+    .services-toolbar button {
+        width: 100%;
+    }
+
+}
