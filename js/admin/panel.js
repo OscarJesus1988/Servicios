@@ -15,15 +15,15 @@ import {
     renderAlerts
 } from "./alerts.js";
 
+import {
+    renderManagement
+} from "./management.js";
+
 // ==========================================
 // SERVICIOS - Panel principal del administrador
 // ==========================================
 
 let currentPanel = null;
-
-// ==========================================
-// CREAR PANEL DE ADMINISTRACION
-// ==========================================
 
 export function mountAdminPanel(container) {
 
@@ -46,6 +46,10 @@ export function mountAdminPanel(container) {
     container.replaceChildren(layout);
 
     currentPanel = layout;
+
+    let navigationController = null;
+
+    let managementInitialView = "list";
 
     // ======================================
     // CAMBIAR DE APARTADO
@@ -73,9 +77,38 @@ export function mountAdminPanel(container) {
 
                 await renderDashboard(sectionContent);
 
-                renderQuickActions(sectionContent);
-            
+                if (!sectionContent.isConnected) return;
+
+                renderQuickActions(sectionContent, {
+
+                    "create-service": () => {
+
+                        managementInitialView = "create";
+
+                        navigationController.selectSection(
+                            "management"
+                        );
+
+                    }
+
+                });
+
                 await renderAlerts(sectionContent);
+
+                return;
+
+            }
+
+            if (sectionId === "management") {
+
+                const initialView = managementInitialView;
+
+                managementInitialView = "list";
+
+                renderManagement(
+                    sectionContent,
+                    initialView
+                );
 
                 return;
 
@@ -112,7 +145,7 @@ export function mountAdminPanel(container) {
 
     }
 
-    createAdminNavigation(
+    navigationController = createAdminNavigation(
         navigation,
         showSection
     );
