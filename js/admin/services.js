@@ -58,10 +58,13 @@ export async function createService(name) {
     }
 
     const { data, error } = await supabase.rpc(
+
         "create_service",
+
         {
             service_name: normalizedName
         }
+
     );
 
     if (error) {
@@ -86,7 +89,10 @@ export async function createService(name) {
 // MOSTRAR LISTADO DE SERVICIOS
 // ==========================================
 
-export async function renderServicesList(container) {
+export async function renderServicesList(
+    container,
+    onConfigure
+) {
 
     const loading = document.createElement("p");
 
@@ -150,13 +156,29 @@ export async function renderServicesList(container) {
 
             configure.textContent = "Configurar servicio";
 
-            configure.disabled = true;
+            const canConfigure =
+                service.status === "draft" &&
+                typeof onConfigure === "function";
+
+            configure.disabled = !canConfigure;
+
+            if (canConfigure) {
+
+                configure.addEventListener("click", () => {
+
+                    onConfigure(service.id);
+
+                });
+
+            }
 
             card.append(
+
                 name,
                 status,
                 timezone,
                 configure
+
             );
 
             grid.appendChild(card);
