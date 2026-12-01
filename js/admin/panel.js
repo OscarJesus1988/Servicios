@@ -7,6 +7,14 @@ import {
     renderDashboard
 } from "./dashboard.js";
 
+import {
+    renderQuickActions
+} from "./quick-actions.js";
+
+import {
+    renderAlerts
+} from "./alerts.js";
+
 // ==========================================
 // SERVICIOS - Panel principal del administrador
 // ==========================================
@@ -64,6 +72,10 @@ export function mountAdminPanel(container) {
             if (sectionId === "dashboard") {
 
                 await renderDashboard(sectionContent);
+
+                renderQuickActions(sectionContent);
+            
+                await renderAlerts(sectionContent);
 
                 return;
 
