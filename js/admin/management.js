@@ -10,14 +10,32 @@ import {
     renderServiceWizard
 } from "./service-wizard.js";
 
+import {
+    supabase
+} from "../supabase.js";
+
+import {
+    updateNavigationState,
+    clearNavigationProtection
+} from "../navigation-state.js";
+
+
 // ==========================================
 // SERVICIOS - Apartado de gestion
 // ==========================================
 
 export function renderManagement(
+
     container,
-    initialView = "list"
+
+    initialView = "list",
+
+    initialServiceId = null,
+
+    initialWizardStep = 0
+
 ) {
+
 
     // ======================================
     // MOSTRAR LISTADO DE SERVICIOS
@@ -27,17 +45,35 @@ export function renderManagement(
 
         if (!container.isConnected) return;
 
-        const section = document.createElement("section");
+        clearNavigationProtection();
 
-        const toolbar = document.createElement("div");
+        updateNavigationState({
+
+            section: "management",
+
+            managementView: "list",
+
+            serviceId: null,
+
+            wizardStep: 0
+
+        });
+
+        const section =
+            document.createElement("section");
+
+        const toolbar =
+            document.createElement("div");
 
         toolbar.className = "services-toolbar";
 
-        const heading = document.createElement("h2");
+        const heading =
+            document.createElement("h2");
 
         heading.textContent = "Gestión de servicios";
 
-        const createButton = document.createElement("button");
+        const createButton =
+            document.createElement("button");
 
         createButton.type = "button";
 
@@ -55,7 +91,8 @@ export function renderManagement(
 
         if (messageText) {
 
-            const message = document.createElement("p");
+            const message =
+                document.createElement("p");
 
             message.className = "status-success";
 
@@ -67,7 +104,8 @@ export function renderManagement(
 
         }
 
-        const listContainer = document.createElement("div");
+        const listContainer =
+            document.createElement("div");
 
         section.appendChild(listContainer);
 
@@ -91,6 +129,7 @@ export function renderManagement(
 
     }
 
+
     // ======================================
     // MOSTRAR FORMULARIO DE CREACION
     // ======================================
@@ -98,6 +137,20 @@ export function renderManagement(
     function showCreateForm() {
 
         if (!container.isConnected) return;
+
+        clearNavigationProtection();
+
+        updateNavigationState({
+
+            section: "management",
+
+            managementView: "create",
+
+            serviceId: null,
+
+            wizardStep: 0
+
+        });
 
         renderServiceForm(
 
@@ -121,13 +174,34 @@ export function renderManagement(
 
     }
 
+
     // ======================================
     // MOSTRAR ASISTENTE DE CONFIGURACION
     // ======================================
 
-    function showConfiguration(serviceId) {
+    function showConfiguration(
+
+        serviceId,
+
+        initialStep = 0
+
+    ) {
 
         if (!container.isConnected) return;
+
+        clearNavigationProtection();
+
+        updateNavigationState({
+
+            section: "management",
+
+            managementView: "configuration",
+
+            serviceId,
+
+            wizardStep: initialStep
+
+        });
 
         renderServiceWizard(
 
@@ -139,11 +213,71 @@ export function renderManagement(
 
                 showServices();
 
-            }
+            },
+
+            initialStep
 
         );
 
     }
+
+
+    // ======================================
+    // RESTAURAR SERVICIO SELECCIONADO
+    // ======================================
+
+    async function restoreConfiguration() {
+
+        const loading =
+            document.createElement("p");
+
+        loading.textContent =
+            "Recuperando configuración del servicio...";
+
+        container.replaceChildren(loading);
+
+        try {
+
+            const { data, error } = await supabase
+
+                .from("services")
+
+                .select("id, status")
+
+                .eq("id", initialServiceId)
+
+                .maybeSingle();
+
+            if (!loading.isConnected) return;
+
+            if (error) throw error;
+
+            if (!data || data.status !== "draft") {
+
+                await showServices();
+
+                return;
+
+            }
+
+            showConfiguration(
+
+                data.id,
+
+                initialWizardStep
+
+            );
+
+        } catch (error) {
+
+            if (!loading.isConnected) return;
+
+            await showServices();
+
+        }
+
+    }
+
 
     // ======================================
     // MOSTRAR VISTA INICIAL
@@ -152,6 +286,16 @@ export function renderManagement(
     if (initialView === "create") {
 
         showCreateForm();
+
+    } else if (
+
+        initialView === "configuration" &&
+
+        initialServiceId
+
+    ) {
+
+        restoreConfiguration();
 
     } else {
 
