@@ -1,4 +1,9 @@
 import {
+    setUnsavedChanges,
+    setOperationInProgress
+} from "../navigation-state.js";
+
+import {
 
     WEEKDAYS,
     SENIORITY_DIRECTIONS,
@@ -494,7 +499,31 @@ export function renderServiceTypeForm(
 
         JSON.stringify(getConfiguration());
 
+    function updatePendingChanges() {
 
+        setUnsavedChanges(
+
+            JSON.stringify(getConfiguration()) !==
+            initialConfiguration
+
+        );
+
+    }
+
+    controls.forEach(control => {
+
+        control.addEventListener(
+            "input",
+            updatePendingChanges
+        );
+
+        control.addEventListener(
+            "change",
+            updatePendingChanges
+        );
+
+    });
+    
     // Mensajes
 
     const message =
@@ -598,6 +627,8 @@ export function renderServiceTypeForm(
 
             }
 
+            setUnsavedChanges(false);
+            
             onCancel();
 
         }
@@ -609,6 +640,8 @@ export function renderServiceTypeForm(
     function setSaving(value) {
 
         saving = value;
+
+        setOperationInProgress(value);
 
         controls.forEach(control => {
 
@@ -680,6 +713,9 @@ export function renderServiceTypeForm(
                 }
 
                 saved = true;
+
+                setUnsavedChanges(false);
+                setOperationInProgress(false);
 
             } catch (error) {
 
