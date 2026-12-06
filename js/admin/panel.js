@@ -19,15 +19,27 @@ import {
     renderManagement
 } from "./management.js";
 
+import {
+    getNavigationState,
+    updateNavigationState,
+    clearNavigationProtection
+} from "../navigation-state.js";
+
+
 // ==========================================
 // SERVICIOS - Panel principal del administrador
 // ==========================================
 
 let currentPanel = null;
 
+
 export function mountAdminPanel(container) {
 
     unmountAdminPanel();
+
+    const initialState = getNavigationState();
+
+    let restoring = true;
 
     const layout = document.createElement("div");
 
@@ -51,6 +63,7 @@ export function mountAdminPanel(container) {
 
     let managementInitialView = "list";
 
+
     // ======================================
     // CAMBIAR DE APARTADO
     // ======================================
@@ -62,6 +75,26 @@ export function mountAdminPanel(container) {
         );
 
         if (!section) return;
+
+        const restoreCurrentSection = restoring;
+
+        restoring = false;
+
+        if (!restoreCurrentSection) {
+
+            updateNavigationState({
+
+                section: sectionId,
+
+                managementView: "list",
+
+                serviceId: null,
+
+                wizardStep: 0
+
+            });
+
+        }
 
         const sectionContent =
             document.createElement("div");
@@ -99,20 +132,42 @@ export function mountAdminPanel(container) {
 
             }
 
+
             if (sectionId === "management") {
 
-                const initialView = managementInitialView;
+                const state = restoreCurrentSection
+
+                    ? initialState
+
+                    : {
+
+                        managementView:
+                            managementInitialView,
+
+                        serviceId: null,
+
+                        wizardStep: 0
+
+                    };
 
                 managementInitialView = "list";
 
                 renderManagement(
+
                     sectionContent,
-                    initialView
+
+                    state.managementView,
+
+                    state.serviceId,
+
+                    state.wizardStep
+
                 );
 
                 return;
 
             }
+
 
             const heading =
                 document.createElement("h2");
@@ -131,6 +186,8 @@ export function mountAdminPanel(container) {
 
         } catch (error) {
 
+            if (!sectionContent.isConnected) return;
+
             const message =
                 document.createElement("p");
 
@@ -145,18 +202,27 @@ export function mountAdminPanel(container) {
 
     }
 
+
     navigationController = createAdminNavigation(
+
         navigation,
-        showSection
+
+        showSection,
+
+        initialState.section
+
     );
 
 }
+
 
 // ==========================================
 // DESMONTAR PANEL DE ADMINISTRACION
 // ==========================================
 
 export function unmountAdminPanel() {
+
+    clearNavigationProtection();
 
     if (currentPanel) {
 
