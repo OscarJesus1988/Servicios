@@ -1,3 +1,9 @@
+import {
+    confirmNavigation,
+    clearNavigationProtection
+} from "../navigation-state.js";
+
+
 // ==========================================
 // SERVICIOS - Navegacion del administrador
 // ==========================================
@@ -36,12 +42,16 @@ export const ADMIN_SECTIONS = Object.freeze([
 
 ]);
 
+
 export function createAdminNavigation(
+
     container,
-    onSectionChange
+    onSectionChange,
+    initialSection = "dashboard"
+
 ) {
 
-    let activeSection = "dashboard";
+    let activeSection = null;
 
     const buttons = new Map();
 
@@ -52,11 +62,35 @@ export function createAdminNavigation(
         "Menú de administración"
     );
 
+
+    // ======================================
+    // SELECCIONAR APARTADO
+    // ======================================
+
     function selectSection(sectionId) {
 
         if (!buttons.has(sectionId)) {
-            return;
+
+            return false;
+
         }
+
+        if (sectionId === activeSection) {
+
+            return true;
+
+        }
+
+        if (
+            activeSection !== null &&
+            !confirmNavigation()
+        ) {
+
+            return false;
+
+        }
+
+        clearNavigationProtection();
 
         activeSection = sectionId;
 
@@ -88,7 +122,14 @@ export function createAdminNavigation(
 
         onSectionChange(sectionId);
 
+        return true;
+
     }
+
+
+    // ======================================
+    // CREAR BOTONES DEL MENU
+    // ======================================
 
     ADMIN_SECTIONS.forEach(section => {
 
@@ -106,7 +147,10 @@ export function createAdminNavigation(
 
         icon.textContent = section.icon;
 
-        icon.setAttribute("aria-hidden", "true");
+        icon.setAttribute(
+            "aria-hidden",
+            "true"
+        );
 
         const label =
             document.createElement("span");
@@ -127,7 +171,21 @@ export function createAdminNavigation(
 
     });
 
-    selectSection(activeSection);
+
+    // ======================================
+    // RESTAURAR APARTADO INICIAL
+    // ======================================
+
+    const validInitialSection =
+        buttons.has(initialSection)
+
+            ? initialSection
+
+            : "dashboard";
+
+
+    selectSection(validInitialSection);
+
 
     return {
 
