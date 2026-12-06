@@ -1,4 +1,9 @@
 import {
+    setUnsavedChanges,
+    setOperationInProgress
+} from "../navigation-state.js";
+
+import {
     getDefaultServiceRules,
     getServiceRules,
     saveServiceRules,
@@ -219,6 +224,8 @@ export function renderServiceRulesForm(
     function updateButtons() {
 
         const changed = hasUnsavedChanges();
+
+        setUnsavedChanges(changed);
 
         const reasonRequired =
             configuration?.configured && changed;
@@ -641,6 +648,8 @@ export function renderServiceRulesForm(
 
         busy = true;
 
+        setOperationInProgress(true);
+
         updateButtons();
 
         try {
@@ -657,14 +666,18 @@ export function renderServiceRulesForm(
                 );
             }
 
-        } finally {
+                } finally {
 
             busy = false;
 
             if (section.isConnected) {
 
+                setOperationInProgress(false);
+
                 updateButtons();
+
             }
+
         }
     }
 
@@ -1036,6 +1049,9 @@ export function renderServiceRulesForm(
                     "Normas guardadas correctamente."
                 );
 
+                setUnsavedChanges(false);
+                setOperationInProgress(false);
+                
                 onContinue();
             });
         }
