@@ -342,3 +342,24 @@ export async function loadDefaultServiceTypes(
     return data;
 
 }
+
+export async function deleteServiceType(typeId) {
+    const { data, error } = await supabase.rpc(
+        "delete_service_type",
+        {
+            target_type_id: typeId
+        }
+    );
+
+    if (error) {
+        throw error;
+    }
+
+    if (data !== typeId) {
+        throw new Error(
+            "No se ha podido confirmar la eliminación."
+        );
+    }
+
+    return data;
+}
