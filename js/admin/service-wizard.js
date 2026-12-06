@@ -1,202 +1,389 @@
-import {
-    renderServiceDetails
-} from "./service-details.js";
+import { renderServiceDetails }
+    from "./service-details.js";
 
-// ==========================================
-// SERVICIOS - Asistente de configuracion
-// ==========================================
+import { renderServiceTypesList }
+    from "./service-types-list.js";
+
+import { renderServiceTypeForm }
+    from "./service-type-form.js";
+
+
+// Pasos del asistente
 
 export const WIZARD_STEPS = Object.freeze([
 
-    { id: "details", title: "Datos generales" },
-    { id: "types", title: "Tipos de servicio" },
-    { id: "rules", title: "Normas de nombramiento" },
-    { id: "generation", title: "Generación automática" },
-    { id: "notifications", title: "Notificaciones" },
-    { id: "personnel", title: "Personal" },
-    { id: "initialization", title: "Inicialización" },
-    { id: "activation", title: "Validación y activación" }
+    {
+        id: "details",
+        title: "Datos generales"
+    },
+
+    {
+        id: "types",
+        title: "Tipos de servicio"
+    },
+
+    {
+        id: "rules",
+        title: "Normas de nombramiento"
+    },
+
+    {
+        id: "generation",
+        title: "Generación automática"
+    },
+
+    {
+        id: "notifications",
+        title: "Notificaciones"
+    },
+
+    {
+        id: "personnel",
+        title: "Personal"
+    },
+
+    {
+        id: "initialization",
+        title: "Inicialización"
+    },
+
+    {
+        id: "activation",
+        title: "Validación y activación"
+    }
 
 ]);
 
-// ==========================================
-// MOSTRAR ASISTENTE
-// ==========================================
+
+// Asistente de configuracion
 
 export function renderServiceWizard(
+
     container,
     serviceId,
     onExit
+
 ) {
 
     let currentStep = 0;
 
-    const wizard = document.createElement("section");
+
+    // Contenedor principal
+
+    const wizard =
+        document.createElement("section");
 
     wizard.className = "service-wizard";
 
-    const header = document.createElement("div");
+
+    // Cabecera
+
+    const header =
+        document.createElement("div");
 
     header.className = "wizard-header";
 
-    const heading = document.createElement("h2");
 
-    heading.textContent = "Configuración del servicio";
+    const heading =
+        document.createElement("h2");
 
-    const exitButton = document.createElement("button");
+    heading.textContent =
+        "Configuración del servicio";
+
+
+    const exitButton =
+        document.createElement("button");
 
     exitButton.type = "button";
 
-    exitButton.className = "secondary-button";
+    exitButton.className =
+        "secondary-button";
 
-    exitButton.textContent = "Salir de la configuración";
+    exitButton.textContent =
+        "Salir del asistente";
 
-    header.append(heading, exitButton);
 
-    const progressText = document.createElement("p");
+    function exitWizard() {
 
-    progressText.className = "wizard-progress-text";
+        if (!window.confirm(
 
-    const progress = document.createElement("div");
+            "Los cambios guardados se conservarán. " +
 
-    progress.className = "wizard-progress";
+            "Los cambios sin guardar podrían perderse. " +
 
-    progress.setAttribute("role", "progressbar");
+            "¿Quieres salir del asistente?"
 
-    progress.setAttribute("aria-label", "Etapa de configuración");
+        )) {
 
-    progress.setAttribute("aria-valuemin", "1");
+            return;
+
+        }
+
+        onExit();
+
+    }
+
+
+    exitButton.addEventListener(
+        "click",
+        exitWizard
+    );
+
+    header.append(
+        heading,
+        exitButton
+    );
+
+
+    // Indicador de progreso
+
+    const progressText =
+        document.createElement("p");
+
+    progressText.className =
+        "wizard-progress-text";
+
+
+    const progress =
+        document.createElement("div");
+
+    progress.className =
+        "wizard-progress";
+
+    progress.setAttribute(
+        "role",
+        "progressbar"
+    );
+
+    progress.setAttribute(
+        "aria-label",
+        "Paso de configuración"
+    );
+
+    progress.setAttribute(
+        "aria-valuemin",
+        "1"
+    );
 
     progress.setAttribute(
         "aria-valuemax",
         String(WIZARD_STEPS.length)
     );
 
-    const steps = document.createElement("div");
+
+    // Listado de pasos
+
+    const steps =
+        document.createElement("div");
 
     steps.className = "wizard-steps";
 
-    const content = document.createElement("div");
+
+    // Contenido del paso actual
+
+    const content =
+        document.createElement("div");
 
     content.className = "wizard-content";
 
-    // SALIR DEL ASISTENTE
 
-    function exitWizard() {
-
-        if (typeof onExit === "function") {
-
-            onExit();
-
-        }
-
-    }
-
-    exitButton.addEventListener("click", () => {
-
-        const confirmed = window.confirm(
-            "¿Quieres salir de la configuración? " +
-            "Los cambios guardados se conservarán. " +
-            "Los cambios sin guardar podrían perderse."
-        );
-
-        if (confirmed) {
-
-            exitWizard();
-
-        }
-
-    });
-
-    // ACTUALIZAR INDICADORES
+    // Actualizar indicador de progreso
 
     function updateProgress() {
 
         progressText.textContent =
-            "Paso " + (currentStep + 1) +
-            " de " + WIZARD_STEPS.length;
+
+            `Paso ${currentStep + 1} de ` +
+
+            `${WIZARD_STEPS.length}: ` +
+
+            WIZARD_STEPS[currentStep].title;
+
 
         progress.setAttribute(
+
             "aria-valuenow",
+
             String(currentStep + 1)
+
         );
+
 
         progress.replaceChildren();
 
         steps.replaceChildren();
 
+
         WIZARD_STEPS.forEach((step, index) => {
 
-            const segment = document.createElement("span");
+            const segment =
+                document.createElement("div");
 
-            segment.className = "wizard-progress-segment";
+            segment.className =
 
-            if (index === currentStep) {
+                index === currentStep
 
-                segment.classList.add("current");
+                    ? "wizard-progress-segment current"
 
-            }
+                    : "wizard-progress-segment";
+
 
             progress.appendChild(segment);
 
-            const stepLabel = document.createElement("div");
 
-            stepLabel.className = "wizard-step";
+            const stepItem =
+                document.createElement("div");
+
+            stepItem.className =
+
+                index === currentStep
+
+                    ? "wizard-step current"
+
+                    : "wizard-step";
+
 
             if (index === currentStep) {
 
-                stepLabel.classList.add("current");
-
-                stepLabel.setAttribute(
+                stepItem.setAttribute(
                     "aria-current",
                     "step"
                 );
 
             }
 
-            const number = document.createElement("span");
 
-            number.className = "wizard-step-number";
+            const number =
+                document.createElement("span");
 
-            number.textContent = String(index + 1);
+            number.className =
+                "wizard-step-number";
 
-            const title = document.createElement("span");
+            number.textContent =
+                String(index + 1);
+
+
+            const title =
+                document.createElement("span");
 
             title.textContent = step.title;
 
-            stepLabel.append(number, title);
 
-            steps.appendChild(stepLabel);
+            stepItem.append(
+                number,
+                title
+            );
+
+            steps.appendChild(stepItem);
 
         });
 
     }
 
-    // MOSTRAR ETAPA
+
+    // Gestion de tipos de servicio
+
+    function showServiceTypes(stepContent) {
+
+        if (!stepContent.isConnected) return;
+
+
+        function showList() {
+
+            if (!stepContent.isConnected) return;
+
+            renderServiceTypesList(
+
+                stepContent,
+
+                serviceId,
+
+                // Crear nuevo tipo
+
+                () => showForm(null),
+
+                // Configurar tipo existente
+
+                type => showForm(type),
+
+                // Volver a datos generales
+
+                () => showStep(0),
+
+                // Continuar a normas
+
+                () => showStep(2)
+
+            );
+
+        }
+
+
+        function showForm(existingType) {
+
+            if (!stepContent.isConnected) return;
+
+            renderServiceTypeForm(
+
+                stepContent,
+
+                serviceId,
+
+                existingType,
+
+                // Volver al listado tras guardar
+
+                () => showList(),
+
+                // Volver al listado al cancelar
+
+                () => showList()
+
+            );
+
+        }
+
+
+        showList();
+
+    }
+
+
+    // Mostrar paso seleccionado
 
     async function showStep(index) {
 
-        if (index < 0 || index >= WIZARD_STEPS.length) {
+        if (
+
+            index < 0 ||
+
+            index >= WIZARD_STEPS.length ||
+
+            !wizard.isConnected
+
+        ) {
 
             return;
 
         }
 
-        if (!wizard.isConnected) return;
 
         currentStep = index;
 
         updateProgress();
 
-        const stepContent = document.createElement("div");
+
+        const stepContent =
+            document.createElement("div");
 
         content.replaceChildren(stepContent);
 
+
         try {
 
-            // PASO 1: DATOS GENERALES
+            // PASO 1: Datos generales
 
-            if (WIZARD_STEPS[index].id === "details") {
+            if (index === 0) {
 
                 await renderServiceDetails(
 
@@ -214,11 +401,7 @@ export function renderServiceWizard(
 
                     },
 
-                    () => {
-
-                        exitWizard();
-
-                    }
+                    () => exitWizard()
 
                 );
 
@@ -226,63 +409,116 @@ export function renderServiceWizard(
 
             }
 
-            // ETAPAS PENDIENTES DE DESARROLLO
 
-            const section = document.createElement("section");
+            // PASO 2: Tipos de servicio
 
-            section.className = "service-form-section";
+            if (index === 1) {
 
-            const title = document.createElement("h2");
+                showServiceTypes(stepContent);
 
-            title.textContent = WIZARD_STEPS[index].title;
+                return;
 
-            const message = document.createElement("p");
+            }
 
-            message.className = "section-placeholder";
+
+            // Pasos pendientes de desarrollo
+
+            const section =
+                document.createElement("section");
+
+            section.className =
+                "service-form-section";
+
+
+            const title =
+                document.createElement("h2");
+
+            title.textContent =
+                WIZARD_STEPS[index].title;
+
+
+            const message =
+                document.createElement("p");
+
+            message.className =
+                "section-placeholder";
 
             message.textContent =
                 "Este apartado está en desarrollo.";
 
-            const actions = document.createElement("div");
 
-            actions.className = "service-form-actions";
+            const actions =
+                document.createElement("div");
 
-            const back = document.createElement("button");
+            actions.className =
+                "service-form-actions";
 
-            back.type = "button";
 
-            back.className = "secondary-button";
+            const backButton =
+                document.createElement("button");
 
-            back.textContent = "Paso anterior";
+            backButton.type = "button";
 
-            back.addEventListener("click", () => {
+            backButton.className =
+                "secondary-button";
 
-                showStep(index - 1);
+            backButton.textContent =
+                "Paso anterior";
 
-            });
 
-            const next = document.createElement("button");
+            backButton.addEventListener(
 
-            next.type = "button";
+                "click",
 
-            next.textContent = "Guardar y continuar";
+                () => showStep(index - 1)
 
-            next.disabled = true;
+            );
 
-            actions.append(back, next);
 
-            section.append(title, message, actions);
+            const nextButton =
+                document.createElement("button");
+
+            nextButton.type = "button";
+
+            nextButton.textContent =
+                "Continuar";
+
+            nextButton.disabled = true;
+
+
+            actions.append(
+                backButton,
+                nextButton
+            );
+
+
+            section.append(
+                title,
+                message,
+                actions
+            );
+
 
             stepContent.appendChild(section);
 
+
         } catch (error) {
 
-            const message = document.createElement("p");
+            if (!stepContent.isConnected) return;
 
-            message.className = "status-error";
+
+            const message =
+                document.createElement("p");
+
+            message.className =
+                "status-error";
 
             message.textContent =
-                "No se ha podido cargar esta etapa.";
+
+                "No se ha podido cargar este paso " +
+
+                "de la configuración.";
+
 
             stepContent.replaceChildren(message);
 
@@ -290,17 +526,26 @@ export function renderServiceWizard(
 
     }
 
+
+    // Montar asistente
+
     wizard.append(
 
         header,
+
         progressText,
+
         progress,
+
         steps,
+
         content
 
     );
 
+
     container.replaceChildren(wizard);
+
 
     showStep(0);
 
