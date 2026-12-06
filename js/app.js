@@ -1,4 +1,9 @@
 import { CONFIG } from "./config.js";
+import {
+    initializeNavigationState,
+    clearNavigationState,
+    confirmNavigation
+} from "./navigation-state.js";
 import { supabase } from "./supabase.js";
 import {
     mountAdminPanel,
@@ -142,7 +147,12 @@ async function checkAdministrator(userId) {
 // MOSTRAR AREA DE ADMINISTRACION
 // ==========================================
 
-function showAdministrator() {
+function showAdministrator(userId, allowRestore = true) {
+
+    initializeNavigationState(
+        userId,
+        allowRestore
+    );
 
     areaTitle.textContent =
         "Área de administración";
@@ -174,6 +184,8 @@ async function checkUser() {
     }
 
     if (!data.session) {
+
+        clearNavigationState();
 
         showScreen(loginScreen);
         return;
@@ -214,7 +226,7 @@ async function checkUser() {
 
     }
 
-    showAdministrator();
+    showAdministrator(identity.user.id, true);
 
 }
 
@@ -279,7 +291,7 @@ adminLoginForm.addEventListener(
 
             adminLoginForm.reset();
 
-            showAdministrator();
+            showAdministrator(data.user.id, false);
 
         } catch (error) {
 
@@ -320,6 +332,10 @@ logoutButton.addEventListener(
     "click",
     async () => {
 
+        if (!confirmNavigation()) return;
+
+        clearNavigationState();
+        
         logoutButton.disabled = true;
         unmountAdminPanel();
         
