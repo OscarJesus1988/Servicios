@@ -11,7 +11,7 @@ export const RULE_GROUPS = [
 
             ["rotation.minimum_rest_hours",
                 "Descanso mínimo entre servicios", "number",
-                0, 8760, "horas", "Sin descanso mínimo"]
+                0, 365, "días", "Sin descanso mínimo", 24]
         ]
     },
 
