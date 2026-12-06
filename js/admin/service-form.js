@@ -1,3 +1,9 @@
+import {
+    setUnsavedChanges,
+    setOperationInProgress,
+    confirmNavigation
+} from "../navigation-state.js";
+
 import { createService } from "./services.js";
 
 // ==========================================
@@ -81,9 +87,15 @@ export function renderServiceForm(
 
     let saving = false;
 
+    input.addEventListener("input", () => {
+
+        setUnsavedChanges(input.value.trim() !== "");
+
+    });
+    
     cancel.addEventListener("click", () => {
 
-        if (saving) return;
+        if (saving || !confirmNavigation()) return;
 
         if (typeof onCancel === "function") {
 
@@ -117,6 +129,8 @@ export function renderServiceForm(
         }
 
         saving = true;
+
+        setOperationInProgress(true);
 
         submit.disabled = true;
 
@@ -159,6 +173,8 @@ export function renderServiceForm(
 
             saving = false;
 
+            setOperationInProgress(false);
+            
             submit.disabled = false;
 
             cancel.disabled = false;
@@ -178,6 +194,9 @@ export function renderServiceForm(
 
         submit.textContent = "Servicio creado";
 
+        setUnsavedChanges(false);
+        setOperationInProgress(false);
+        
         cancel.disabled = false;
 
         saving = false;
