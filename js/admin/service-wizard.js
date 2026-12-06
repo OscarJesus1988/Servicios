@@ -7,6 +7,9 @@ import { renderServiceTypesList }
 import { renderServiceTypeForm }
     from "./service-type-form.js";
 
+import { renderServiceRulesForm }
+    from "./service-rules-form.js";
+
 
 // Pasos del asistente
 
@@ -349,6 +352,47 @@ export function renderServiceWizard(
     }
 
 
+    // Gestion de normas de nombramiento
+
+    function showServiceRules(stepContent) {
+
+        if (!stepContent.isConnected) return;
+
+        renderServiceRulesForm(
+
+            stepContent,
+
+            serviceId,
+
+            // Volver a tipos de servicio
+
+            () => {
+
+                if (stepContent.isConnected) {
+
+                    return showStep(1);
+
+                }
+
+            },
+
+            // Continuar a generacion automatica
+
+            () => {
+
+                if (stepContent.isConnected) {
+
+                    return showStep(3);
+
+                }
+
+            }
+
+        );
+
+    }
+
+
     // Mostrar paso seleccionado
 
     async function showStep(index) {
@@ -415,6 +459,17 @@ export function renderServiceWizard(
             if (index === 1) {
 
                 showServiceTypes(stepContent);
+
+                return;
+
+            }
+
+
+            // PASO 3: Normas de nombramiento
+
+            if (index === 2) {
+
+                showServiceRules(stepContent);
 
                 return;
 
