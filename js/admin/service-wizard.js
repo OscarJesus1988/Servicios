@@ -1,3 +1,8 @@
+import {
+    updateNavigationState,
+    clearNavigationProtection
+} from "../navigation-state.js";
+
 import { renderServiceDetails }
     from "./service-details.js";
 
@@ -64,7 +69,8 @@ export function renderServiceWizard(
 
     container,
     serviceId,
-    onExit
+    onExit,
+    initialStep = 0
 
 ) {
 
@@ -414,6 +420,20 @@ export function renderServiceWizard(
 
         currentStep = index;
 
+        clearNavigationProtection();
+
+        updateNavigationState({
+
+            section: "management",
+
+            managementView: "configuration",
+
+            serviceId,
+
+            wizardStep: index
+
+        });
+        
         updateProgress();
 
 
@@ -602,6 +622,18 @@ export function renderServiceWizard(
     container.replaceChildren(wizard);
 
 
-    showStep(0);
+        const validInitialStep =
+
+        Number.isInteger(initialStep) &&
+
+        initialStep >= 0 &&
+
+        initialStep < WIZARD_STEPS.length
+
+            ? initialStep
+
+            : 0;
+
+    showStep(validInitialStep);
 
 }
