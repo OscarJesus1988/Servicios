@@ -1,3 +1,8 @@
+import {
+    setUnsavedChanges,
+    setOperationInProgress
+} from "../navigation-state.js";
+
 import { supabase } from "../supabase.js";
 
 // ==========================================
@@ -256,6 +261,32 @@ export async function renderServiceDetails(
 
     let saving = false;
 
+        function updatePendingChanges() {
+
+        setUnsavedChanges(
+
+            editable && (
+
+                nameInput.value.trim() !== service.name ||
+
+                timezoneSelect.value !== service.timezone
+
+            )
+
+        );
+
+    }
+
+    nameInput.addEventListener(
+        "input",
+        updatePendingChanges
+    );
+
+    timezoneSelect.addEventListener(
+        "change",
+        updatePendingChanges
+    );
+
     back.addEventListener("click", () => {
 
         if (saving) return;
@@ -293,6 +324,8 @@ export async function renderServiceDetails(
 
         saving = true;
 
+        setOperationInProgress(true);
+
         save.disabled = true;
 
         back.disabled = true;
@@ -316,6 +349,8 @@ export async function renderServiceDetails(
             service.name = name;
 
             service.timezone = timezone;
+
+            setUnsavedChanges(false);
 
         } catch (error) {
 
@@ -345,6 +380,8 @@ export async function renderServiceDetails(
         } finally {
 
             saving = false;
+
+            setOperationInProgress(false);
 
             save.disabled = false;
 
