@@ -188,6 +188,8 @@ export function initializeNavigationState(
 
     operationInProgress = false;
 
+    updateUnloadProtection();
+
     if (allowRestore && isPageReload()) {
 
         try {
@@ -268,6 +270,8 @@ export function clearNavigationState() {
     unsavedChanges = false;
 
     operationInProgress = false;
+
+    updateUnloadProtection();
 
     try {
 
