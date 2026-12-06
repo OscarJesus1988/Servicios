@@ -1,6 +1,9 @@
 import {
     updateNavigationState,
-    clearNavigationProtection
+   import {
+    updateNavigationState,
+    clearNavigationProtection,
+    confirmNavigation
 } from "../navigation-state.js";
 
 import { renderServiceDetails }
@@ -114,19 +117,9 @@ export function renderServiceWizard(
 
     function exitWizard() {
 
-        if (!window.confirm(
+        if (!confirmNavigation()) return;
 
-            "Los cambios guardados se conservarán. " +
-
-            "Los cambios sin guardar podrían perderse. " +
-
-            "¿Quieres salir del asistente?"
-
-        )) {
-
-            return;
-
-        }
+        clearNavigationProtection();
 
         onExit();
 
