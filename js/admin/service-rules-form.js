@@ -278,7 +278,8 @@ export function renderServiceRulesForm(
             minimum,
             maximum,
             unit,
-            zeroLabel
+            zeroLabel,
+            multiplier = 1
         ] = field;
 
         const value = getRuleValue(
@@ -426,8 +427,8 @@ export function renderServiceRulesForm(
 
             input.value = String(
                 zeroLabel && value === 0
-                    ? Math.max(1, minimum)
-                    : value
+                ? Math.max(1, minimum)
+                : value / multiplier
             );
 
             const unitLabel = createElement(
@@ -480,7 +481,7 @@ export function renderServiceRulesForm(
 
                 input.removeAttribute("aria-invalid");
 
-                changeRule(path, number);
+                changeRule(path, number * multiplier);
             }
 
 
