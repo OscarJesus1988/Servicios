@@ -1022,3 +1022,281 @@ button:focus-visible {
     }
 
 }
+
+/* ==========================================
+   GESTION DE TIPOS DE SERVICIO
+   ========================================== */
+
+.service-types-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.service-types-section > h2 {
+    margin: 0;
+}
+
+.service-types-section > p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+
+/* Barra de acciones */
+
+.service-types-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.service-types-toolbar button {
+    white-space: normal;
+    line-height: 1.4;
+}
+
+
+/* Listado de tipos */
+
+.service-types-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.service-types-grid > .section-placeholder {
+    grid-column: 1 / -1;
+}
+
+
+/* Tarjetas individuales */
+
+.service-type-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.service-type-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.service-type-header h3 {
+    margin: 0;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.service-type-header .service-status {
+    flex-shrink: 0;
+}
+
+.service-type-schedule {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #1e293b;
+}
+
+.service-type-direction,
+.service-type-composition {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+
+/* Botones de cada tarjeta */
+
+.service-type-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 6px;
+}
+
+.service-type-actions button {
+    flex: 1 1 120px;
+    min-width: 0;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   FORMULARIO INDIVIDUAL
+   ========================================== */
+
+.service-type-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.service-type-field label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.service-type-field input,
+.service-type-field select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.service-type-form-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 12px;
+}
+
+.service-type-form-row input {
+    font-variant-numeric: tabular-nums;
+}
+
+.service-form > h3 {
+    margin: 8px 0 0;
+    font-size: 15px;
+    color: #1e293b;
+}
+
+
+/* Composicion obligatoria */
+
+.service-type-fixed-composition {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.service-type-fixed-composition strong {
+    font-size: 14px;
+    color: #1e293b;
+}
+
+.service-type-fixed-composition p {
+    margin: 0;
+    font-size: 14px;
+    color: #334155;
+}
+
+.service-type-fixed-composition small {
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+
+/* Resumen de la configuracion */
+
+.service-type-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.service-type-summary strong {
+    font-size: 15px;
+    color: #1e40af;
+}
+
+.service-type-summary p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #334155;
+}
+
+
+/* ==========================================
+   ADAPTACION A TELEFONOS MOVILES
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    .service-types-section {
+        padding: 16px;
+        gap: 14px;
+    }
+
+    .service-types-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .service-types-toolbar button {
+        width: 100%;
+    }
+
+    .service-types-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .service-type-card {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .service-type-header h3 {
+        font-size: 16px;
+    }
+
+    .service-type-actions {
+        gap: 8px;
+    }
+
+    .service-type-actions button {
+        min-height: 44px;
+        font-size: 13px;
+    }
+
+    .service-type-form-row {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 8px;
+    }
+
+    .service-type-field input,
+    .service-type-field select {
+        font-size: 16px;
+    }
+
+    .service-type-fixed-composition,
+    .service-type-summary {
+        padding: 12px;
+    }
+
+}
