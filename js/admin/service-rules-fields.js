@@ -11,6 +11,8 @@ const FIXED_RULE_VALUES = Object.freeze({
     "backup.required": true,
     "backup.consecutive_backup_allowed": true,
 
+    "personnel.extraordinary_only_to_minimum": true,
+
     "long_absence.enabled": true,
     "long_absence.recognize_missed_services": true,
 
@@ -138,15 +140,16 @@ const RULE_GROUP_DEFINITIONS = [
     {
         title: "5. Personal ordinario y extraordinario",
         fields: [
-            ["personnel.minimum_available_ordinary",
-                "Personal ordinario disponible mínimo",
+             ["personnel.minimum_available_ordinary",
+                "Número mínimo de trabajadores disponibles",
                 "number", 2, 10000, "personas"],
 
             ["personnel.extraordinary_enabled",
-                "Permitir personal extraordinario", "boolean"],
+                "Activar automáticamente extraordinarios cuando no haya suficientes ordinarios",
+                "boolean"],
 
             ["personnel.extraordinary_only_to_minimum",
-                "Incorporar extraordinarios solo hasta alcanzar el mínimo",
+                "Incorporar únicamente los extraordinarios necesarios para alcanzar el mínimo",
                 "boolean"],
 
             ["personnel.ordinary_priority",
