@@ -1,7 +1,5 @@
 import {
     updateNavigationState,
-   import {
-    updateNavigationState,
     clearNavigationProtection,
     confirmNavigation
 } from "../navigation-state.js";
