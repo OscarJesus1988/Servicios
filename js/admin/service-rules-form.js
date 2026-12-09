@@ -309,15 +309,33 @@ export function renderServiceRulesForm(
             "rule-" + path.replaceAll(".", "-");
 
 
-        // Garantias obligatorias
+               // Garantias obligatorias
 
         if (type === "fixed") {
+
+            const expectedValue = minimum;
+
+            const valid =
+                value === expectedValue;
 
             const fixedValue = createElement(
                 "span",
                 "service-rule-fixed",
-                "Siempre obligatorio"
+                expectedValue
+                    ? "Sí · Norma fija"
+                    : "No · Norma fija"
             );
+
+            if (!valid) {
+
+                invalidFields.add(path);
+
+                fixedValue.textContent =
+                    "Configuración incompatible";
+
+                fixedValue.style.color =
+                    "#b91c1c";
+            }
 
             wrapper.append(
                 label,
@@ -326,7 +344,6 @@ export function renderServiceRulesForm(
 
             return wrapper;
         }
-
 
         // Opciones Si / No
 
