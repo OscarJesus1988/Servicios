@@ -16,6 +16,9 @@ import { renderServiceTypeForm }
 import { renderServiceRulesForm }
     from "./service-rules-form.js";
 
+import { renderGenerationSettingsForm }
+    from "./generation-settings-form.js";
+
 
 // Pasos del asistente
 
@@ -476,11 +479,52 @@ export function renderServiceWizard(
             }
 
 
-            // PASO 3: Normas de nombramiento
+                       // PASO 3: Normas de nombramiento
 
             if (index === 2) {
 
                 showServiceRules(stepContent);
+
+                return;
+
+            }
+
+
+            // PASO 4: Generacion automatica
+
+            if (index === 3) {
+
+                renderGenerationSettingsForm(
+
+                    stepContent,
+
+                    serviceId,
+
+                    // Volver a normas de nombramiento
+
+                    () => {
+
+                        if (stepContent.isConnected) {
+
+                            return showStep(2);
+
+                        }
+
+                    },
+
+                    // Continuar a notificaciones
+
+                    () => {
+
+                        if (stepContent.isConnected) {
+
+                            return showStep(4);
+
+                        }
+
+                    }
+
+                );
 
                 return;
 
