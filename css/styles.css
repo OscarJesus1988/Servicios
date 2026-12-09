@@ -1531,107 +1531,275 @@ button:focus-visible {
         align-items: stretch;
     }
 
-    .service-rules-copy select {
+       .service-rules-copy select {
         flex: auto;
     }
 
-   /* =========================================
+    .service-rules-copy button {
+        width: 100%;
+    }
+
+}
+
+
+/* ==========================================
    CONFIGURACION DE GENERACION AUTOMATICA
-   ========================================= */
+   ========================================== */
 
 .generation-settings-fields {
-    display: grid;
-    gap: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
     margin: 20px 0;
+    padding: 8px 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+}
+
+
+/* Filas de configuracion */
+
+.generation-settings-row {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.generation-settings-row:last-child {
+    border-bottom: none;
 }
 
 .generation-settings-row label {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
-    gap: 12px;
+    gap: 16px;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 500;
 }
+
+
+/* Campos editables */
 
 .generation-settings-row input,
 .generation-settings-row select {
     width: 100%;
     min-width: 0;
-    box-sizing: border-box;
-    padding: 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    font: inherit;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: 15px;
 }
 
-.generation-days {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    min-width: 0;
-}
-
-.generation-days legend {
-    font-weight: 600;
-    padding: 0 6px;
-}
-
-.generation-day {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
+.generation-settings-row select {
     cursor: pointer;
 }
 
+.generation-settings-row input:focus,
+.generation-settings-row select:focus {
+    outline: 2px solid #93c5fd;
+    outline-offset: 1px;
+    border-color: var(--color-secondary);
+}
+
+.generation-settings-row input:disabled,
+.generation-settings-row select:disabled {
+    background: var(--color-background);
+    cursor: not-allowed;
+}
+
+
+/* Selector de dias de la semana */
+
+.generation-days {
+    display: grid;
+    grid-template-columns: repeat(
+        4, minmax(0, 1fr)
+    );
+    gap: 10px;
+    min-width: 0;
+    margin: 16px 0 0;
+    padding: 16px 0;
+    border: none;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.generation-days legend {
+    padding: 0;
+    color: var(--color-primary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.generation-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 6px;
+    background: #f8fafc;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text);
+    font-size: 13px;
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        border-color 0.15s;
+}
+
+.generation-day:hover {
+    background: #eff6ff;
+    border-color: var(--color-secondary);
+}
+
 .generation-day input {
+    flex-shrink: 0;
     width: 17px;
     height: 17px;
     margin: 0;
-    accent-color: #2563eb;
+    accent-color: var(--color-secondary);
 }
 
 .generation-day:has(input:checked) {
-    background: #eff6ff;
-    border-color: #2563eb;
-    color: #1d4ed8;
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #ffffff;
+    font-weight: 600;
 }
 
+.generation-day:has(input:focus-visible) {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 2px;
+}
+
+.generation-day:has(input:disabled) {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* Normas fijas de generacion */
+
 .generation-fixed-rules {
-    padding: 12px 16px;
-    margin: 16px 0;
-    background: #f1f5f9;
-    color: #334155;
-    border-radius: 8px;
+    margin: 20px 0;
+    padding: 16px 20px;
+    background: #f8fafc;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+}
+
+.generation-fixed-rules::before {
+    content: "Normas de generación";
+    display: block;
+    padding-bottom: 12px;
+    color: var(--color-primary);
+    font-size: 15px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--color-border);
 }
 
 .generation-fixed-rules p {
-    margin: 8px 0;
-    font-size: 0.9rem;
+    margin: 0;
+    padding: 12px 0;
+    color: var(--color-text);
+    font-size: 14px;
+    border-bottom: 1px solid var(--color-border);
 }
+
+.generation-fixed-rules p:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+
+/* Justificacion y botones inferiores */
+
+.service-rules-section form:has(
+    .generation-settings-fields
+) .service-rules-reason {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--color-primary);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.service-rules-section form:has(
+    .generation-settings-fields
+) .service-rules-toolbar {
+    justify-content: space-between;
+    margin-top: 24px;
+}
+
+.service-rules-section form:has(
+    .generation-settings-fields
+) .service-rules-toolbar button:first-child {
+    background: var(--color-surface);
+    color: var(--color-primary);
+    border: 1px solid var(--color-border);
+}
+
+.service-rules-section form:has(
+    .generation-settings-fields
+) .service-rules-toolbar button:first-child:hover {
+    background: var(--color-background);
+}
+
+
+/* Adaptacion a tabletas */
+
+@media (max-width: 900px) {
+
+    .generation-days {
+        grid-template-columns: repeat(
+            3, minmax(0, 1fr)
+        );
+    }
+
+}
+
+
+/* Adaptacion a telefonos moviles */
 
 @media (max-width: 600px) {
 
+    .generation-settings-fields {
+        padding: 6px 14px;
+    }
+
     .generation-settings-row label {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 8px;
     }
 
+    .generation-settings-row input,
+    .generation-settings-row select {
+        font-size: 16px;
+    }
+
     .generation-days {
+        grid-template-columns: repeat(
+            2, minmax(0, 1fr)
+        );
         gap: 8px;
     }
 
     .generation-day {
-        padding: 8px;
+        padding: 10px;
     }
 
-}
-    .service-rules-copy button {
-        width: 100%;
+    .generation-fixed-rules {
+        padding: 14px;
     }
 
 }
