@@ -1,4 +1,8 @@
 import {
+    setOperationInProgress
+} from "../navigation-state.js";
+
+import {
     WEEKDAYS,
     SENIORITY_DIRECTIONS,
     formatServiceTime,
@@ -568,6 +572,8 @@ export function renderServiceTypesList(
 
         busy = true;
 
+        setOperationInProgress(true);
+
         updateButtons();
 
         showMessage("Procesando...");
@@ -617,7 +623,13 @@ export function renderServiceTypesList(
 
             busy = false;
 
-            updateButtons();
+            if (section.isConnected) {
+
+                setOperationInProgress(false);
+
+                updateButtons();
+
+            }
         }
     }
 
