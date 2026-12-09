@@ -1,4 +1,33 @@
-export const RULE_GROUPS = [
+const FIXED_RULE_VALUES = Object.freeze({
+
+    "rotation.equal_distribution_by_type": true,
+
+    "deductions.full_days": true,
+
+    "recoveries.enabled": true,
+    "recoveries.independent_by_type": true,
+    "recoveries.recover_missing_backup": false,
+
+    "backup.required": true,
+    "backup.consecutive_backup_allowed": true,
+
+    "long_absence.enabled": true,
+    "long_absence.recognize_missed_services": true,
+
+    "exchanges.same_type_only": true,
+    "exchanges.counterpart_consent_required": true,
+    "exchanges.administrator_approval_required": true,
+    "exchanges.justification_required": true,
+
+    "exceptions.manual_overrides_allowed": true,
+    "exceptions.justification_required": true,
+    "exceptions.confirmation_required": true,
+    "exceptions.audit_required": true
+
+});
+
+
+const RULE_GROUP_DEFINITIONS = [
 
     {
         title: "1. Rotación y reparto de servicios",
@@ -277,6 +306,37 @@ export const RULE_GROUPS = [
     }
 
 ];
+
+
+export const RULE_GROUPS = RULE_GROUP_DEFINITIONS.map(
+    group => ({
+
+        ...group,
+
+        fields: group.fields.map(field => {
+
+            const [path, label] = field;
+
+            if (
+                Object.prototype.hasOwnProperty.call(
+                    FIXED_RULE_VALUES,
+                    path
+                )
+            ) {
+
+                return [
+                    path,
+                    label,
+                    "fixed",
+                    FIXED_RULE_VALUES[path]
+                ];
+            }
+
+            return field;
+        })
+
+    })
+);
 
 
 // Obtener el valor de una norma
