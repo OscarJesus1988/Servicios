@@ -439,6 +439,89 @@ export async function removeServiceMember(
 }
 
 
+export async function reinstateServiceMember(
+
+    serviceId,
+
+    memberId,
+
+    newSeniority,
+
+    expectedLeftAt,
+
+    confirmedReinstatement
+
+) {
+
+    validateId(serviceId);
+
+    validateId(memberId);
+
+    validateSeniority(newSeniority);
+
+    if (
+
+        typeof expectedLeftAt !== "string"
+
+        || !Number.isFinite(Date.parse(expectedLeftAt))
+
+    ) {
+
+        throw new Error("Fecha de baja incorrecta.");
+
+    }
+
+    if (confirmedReinstatement !== true) {
+
+        throw new Error("Debes confirmar la reincorporación.");
+
+    }
+
+    const data = await executeRpc(
+
+        "reinstate_service_member",
+
+        {
+
+            target_service_id: serviceId,
+
+            target_member_id: memberId,
+
+            new_seniority: newSeniority,
+
+            expected_left_at: expectedLeftAt,
+
+            confirmed_reinstatement: true
+
+        }
+
+    );
+
+    if (
+
+        data?.reinstated !== true
+
+        || data.member_id !== memberId
+
+        || data.seniority !== newSeniority
+
+    ) {
+
+        throw new Error(
+
+            "No se ha podido verificar la reincorporación."
+
+        );
+
+    }
+
+    validatePersonnel(data.personnel);
+
+    return data;
+
+}
+
+
 export function getPersonnelErrorMessage(error) {
 
     if (error?.code === "42501") {
