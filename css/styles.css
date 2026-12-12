@@ -2297,3 +2297,44 @@ button:focus-visible {
     }
 
 }
+
+/* ==========================================
+   NAVEGACION DIRECTA DEL ASISTENTE
+   ========================================== */
+
+button.wizard-step {
+    width: 100%;
+    min-height: 44px;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    transition: background-color 0.15s,
+                border-color 0.15s;
+}
+
+button.wizard-step:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #172554;
+}
+
+button.wizard-step.current,
+button.wizard-step.current:hover {
+    background: #172554;
+    color: #ffffff;
+    border-color: #172554;
+    cursor: default;
+}
+
+button.wizard-step.current .wizard-step-number {
+    background: #ffffff;
+    color: #172554;
+}
+
+button.wizard-step:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
