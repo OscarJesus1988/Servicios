@@ -185,14 +185,10 @@ export function validateNotificationSettings(settings) {
 
         if (
             type === "number"
-            && (
-                !Number.isInteger(value)
-                || value < 1
-                || value > 8760
-            )
+            && ![24, 48, 72, 96, 120].includes(value)
         ) {
 
-            return `${label}: introduce un número entero entre 1 y 8760.`;
+            return `${label}: selecciona un intervalo válido.`;
 
         }
 
