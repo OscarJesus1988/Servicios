@@ -19,6 +19,9 @@ import { renderServiceRulesForm }
 import { renderGenerationSettingsForm }
     from "./generation-settings-form.js";
 
+import { renderNotificationSettingsForm }
+    from "./notification-settings-form.js";
+
 
 // Pasos del asistente
 
@@ -531,7 +534,44 @@ export function renderServiceWizard(
             }
 
 
-            // Pasos pendientes de desarrollo
+            // PASO 5: Notificaciones
+
+if (index === 4) {
+
+    renderNotificationSettingsForm(
+
+        stepContent,
+
+        serviceId,
+
+        () => {
+
+            if (stepContent.isConnected) {
+
+                return showStep(3);
+
+            }
+
+        },
+
+        () => {
+
+            if (stepContent.isConnected) {
+
+                return showStep(5);
+
+            }
+
+        }
+
+    );
+
+    return;
+
+}
+
+
+// Pasos pendientes de desarrollo
 
             const section =
                 document.createElement("section");
