@@ -241,15 +241,32 @@ export function renderServiceWizard(
 
 
             const stepItem =
-                document.createElement("div");
+    document.createElement("button");
 
-            stepItem.className =
+stepItem.type = "button";
 
-                index === currentStep
+stepItem.className =
+    index === currentStep
+        ? "wizard-step current"
+        : "wizard-step";
 
-                    ? "wizard-step current"
+stepItem.addEventListener("click", () => {
 
-                    : "wizard-step";
+    if (index === currentStep) {
+
+        return;
+
+    }
+
+    if (!confirmNavigation()) {
+
+        return;
+
+    }
+
+    void showStep(index);
+
+});
 
 
             if (index === currentStep) {
