@@ -14,7 +14,9 @@ import {
 
     moveServiceMember,
 
-    removeServiceMember,
+       removeServiceMember,
+
+    reinstateServiceMember,
 
     getPersonnelErrorMessage
 
@@ -945,21 +947,45 @@ export function renderPersonnelForm(
 
                     } else {
 
-                        operationButtons.append(
+    if (member.worker_active) {
 
-                            createElement(
+        const reinstate = createButton(
 
-                                "span",
+            "Reincorporar",
 
-                                "personnel-empty",
+            "secondary-button"
 
-                                "Historial conservado"
+        );
 
-                            )
+        reinstate.addEventListener(
 
-                        );
+            "click",
 
-                    }
+            () => showReinstateEditor(member)
+
+        );
+
+        operationButtons.append(reinstate);
+
+    } else {
+
+        operationButtons.append(
+
+            createElement(
+
+                "span",
+
+                "personnel-empty",
+
+                "Trabajador desactivado globalmente"
+
+            )
+
+        );
+
+    }
+
+}
 
                     operations.append(operationButtons);
 
@@ -1611,9 +1637,291 @@ export function renderPersonnelForm(
     }
 
 
-    // =============================================
-    // DAR DE BAJA
-    // =============================================
+   // =============================================
+// REINCORPORAR TRABAJADOR
+// =============================================
+
+function showReinstateEditor(member) {
+
+    if (!openEditor("Reincorporar trabajador")) {
+
+        return;
+
+    }
+
+    const form = createElement("form");
+
+    const select = createElement("select");
+
+    const members =
+
+        getActiveMembers(member.personnel_group);
+
+    const groupLabel =
+
+        member.personnel_group === "ordinary"
+
+            ? "Ordinarios"
+
+            : "Extraordinarios";
+
+
+    // Posiciones disponibles
+
+    for (
+
+        let position = 1;
+
+        position <= members.length + 1;
+
+        position++
+
+    ) {
+
+        select.append(
+
+            createOption(
+
+                position,
+
+                position === members.length + 1
+
+                    ? `${position} — Al final del grupo`
+
+                    : String(position)
+
+            )
+
+        );
+
+    }
+
+
+    // Proponer la posicion anterior
+
+    select.value = String(
+
+        Math.min(
+
+            member.seniority,
+
+            members.length + 1
+
+        )
+
+    );
+
+
+    // Vista previa del nuevo orden
+
+    const preview = createElement(
+
+        "div",
+
+        "personnel-order-preview"
+
+    );
+
+
+    function updatePreview() {
+
+        const ordered = [...members];
+
+        ordered.splice(
+
+            Number(select.value) - 1,
+
+            0,
+
+            member
+
+        );
+
+        preview.replaceChildren(
+
+            createElement(
+
+                "strong",
+
+                "",
+
+                "Nuevo orden de antigüedad"
+
+            )
+
+        );
+
+        const list = createElement("ol");
+
+        for (const item of ordered) {
+
+            list.append(
+
+                createElement(
+
+                    "li",
+
+                    item.member_id === member.member_id
+
+                        ? "personnel-highlight"
+
+                        : "",
+
+                    item.identifier
+
+                )
+
+            );
+
+        }
+
+        preview.append(list);
+
+    }
+
+
+    select.addEventListener(
+
+        "change",
+
+        updatePreview
+
+    );
+
+    updatePreview();
+
+
+    // Informacion del trabajador
+
+    form.append(
+
+        createElement(
+
+            "p",
+
+            "",
+
+            `Trabajador: ${member.identifier}`
+
+        ),
+
+        createElement(
+
+            "p",
+
+            "",
+
+            `Grupo: ${groupLabel}`
+
+        ),
+
+        createField(
+
+            "Nueva posición de antigüedad",
+
+            select
+
+        ),
+
+        createElement(
+
+            "p",
+
+            "personnel-help",
+
+            "Se conservarán el identificador, el grupo original y todo el historial del trabajador."
+
+        ),
+
+        preview
+
+    );
+
+
+    createEditorActions(
+
+        form,
+
+        "Confirmar reincorporación"
+
+    );
+
+
+    // Guardar reincorporacion
+
+    form.addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        if (busy) {
+
+            return;
+
+        }
+
+        const position = Number(select.value);
+
+        if (!window.confirm(
+
+            `¿Deseas reincorporar a ${member.identifier}?`
+
+            + `\n\nGrupo: ${groupLabel}`
+
+            + `\nNueva antigüedad: ${position}`
+
+            + "\n\nSe conservará su historial y se reorganizará automáticamente el grupo."
+
+        )) {
+
+            return;
+
+        }
+
+        void performOperation(async () => {
+
+            await reinstateServiceMember(
+
+                serviceId,
+
+                member.member_id,
+
+                position,
+
+                member.left_at,
+
+                true
+
+            );
+
+            await finishMutation(
+
+                "Trabajador reincorporado correctamente."
+
+            );
+
+        });
+
+    });
+
+
+    editor.append(form);
+
+    updateButtons();
+
+    editor.scrollIntoView({
+
+        behavior: "smooth",
+
+        block: "nearest"
+
+    });
+
+}
+
+
+// =============================================
+// DAR DE BAJA
+// =============================================
 
     function requestRemoval(member) {
 
@@ -1625,19 +1933,19 @@ export function renderPersonnelForm(
 
         if (!window.confirm(
 
-            `¿Deseas dar de baja a ${member.identifier} de este servicio?`
+    `¿Deseas dar de baja a ${member.identifier} de este servicio?`
 
-            + "\n\nSe conservará su historial y su pertenencia a otros servicios."
+    + "\n\nSe conservará su historial y su pertenencia a otros servicios."
 
-            + "\nSe reorganizará la antigüedad del grupo."
+    + "\nSe reorganizará la antigüedad del grupo."
 
-            + "\n\nPor ahora no podrás reincorporarlo a este mismo servicio."
+    + "\n\nPodrás reincorporarlo posteriormente."
 
-        )) {
+)) {
 
-            return;
+    return;
 
-        }
+}
 
         void performOperation(async () => {
 
