@@ -1803,3 +1803,198 @@ button:focus-visible {
     }
 
 }
+
+/* ==========================================
+   CONFIGURACION DE NOTIFICACIONES
+   ========================================== */
+
+.notification-description {
+    color: var(--color-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.notification-settings-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 20px 0;
+    min-width: 0;
+}
+
+.notification-settings-group {
+    padding: 18px 20px 6px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+    min-width: 0;
+}
+
+.notification-settings-group h3 {
+    margin: 0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-primary);
+    font-size: 16px;
+}
+
+.notification-settings-group
+.generation-settings-row:last-of-type {
+    border-bottom: none;
+}
+
+.notification-group-help {
+    margin: 0 0 12px;
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.notification-message {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.notification-message:empty {
+    display: none;
+}
+
+
+/* Informacion de permisos */
+
+.notification-permissions-info {
+    padding: 16px 20px;
+    margin: 20px 0;
+    background: #f8fafc;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+}
+
+.notification-permissions-info strong {
+    color: var(--color-primary);
+    font-size: 14px;
+}
+
+.notification-permissions-info p {
+    margin: 8px 0 0;
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* Botones inferiores */
+
+.notification-settings-actions {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+
+/* Ventana de confirmacion */
+
+.notification-confirmation-dialog {
+    width: calc(100% - 32px);
+    max-width: 560px;
+    max-height: 85vh;
+    padding: 24px;
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+.notification-confirmation-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.notification-confirmation-dialog h3 {
+    margin: 0 0 14px;
+    color: var(--color-primary);
+    font-size: 20px;
+}
+
+.notification-confirmation-dialog p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.notification-changes {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0 14px;
+    margin: 18px 0;
+    background: #f8fafc;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+}
+
+.notification-change-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 14px;
+}
+
+.notification-change-row:last-child {
+    border-bottom: none;
+}
+
+.notification-change-values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.notification-change-values > span {
+    color: var(--color-muted);
+}
+
+.notification-warning {
+    padding: 14px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 8px;
+    color: #9a3412;
+}
+
+
+/* Adaptacion a telefonos moviles */
+
+@media (max-width: 600px) {
+
+    .notification-settings-group {
+        padding: 14px 14px 4px;
+    }
+
+    .notification-settings-group h3 {
+        font-size: 15px;
+    }
+
+    .notification-settings-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .notification-settings-actions button {
+        width: 100%;
+    }
+
+    .notification-confirmation-dialog {
+        padding: 18px;
+    }
+
+    .notification-permissions-info {
+        padding: 14px;
+    }
+
+}
