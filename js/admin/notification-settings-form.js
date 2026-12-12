@@ -311,19 +311,27 @@ export function renderNotificationSettingsForm(
 
             } else {
 
-                control = createElement("input");
+    control = createElement("select");
 
-                control.type = "number";
+    for (const hours of [24, 48, 72, 96, 120]) {
 
-                control.min = "1";
+        const option = createElement(
 
-                control.max = "8760";
+            "option",
 
-                control.step = "1";
+            "",
 
-                control.required = true;
+            `${hours} h`
 
-            }
+        );
+
+        option.value = String(hours);
+
+        control.append(option);
+
+    }
+
+}
 
 
             control.name = key;
@@ -604,11 +612,11 @@ export function renderNotificationSettingsForm(
             const control = controls.get(key);
 
 
-            settings[key] = type === "boolean"
+           settings[key] = type === "boolean"
 
                 ? control.value === "true"
 
-                : control.valueAsNumber;
+                : Number(control.value);
 
         }
 
