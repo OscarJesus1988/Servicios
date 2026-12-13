@@ -25,6 +25,8 @@ import { renderNotificationSettingsForm }
 import { renderPersonnelForm }
     from "./personnel-form.js";
 
+import { renderInitializationForm }
+    from "./initialization-form.js";
 
 // Pasos del asistente
 
@@ -616,6 +618,41 @@ if (index === 5) {
             if (stepContent.isConnected) {
 
                 return showStep(6);
+
+            }
+
+        }
+
+    );
+
+    return;
+
+}
+
+
+if (index === 6) {
+
+    renderInitializationForm(
+
+        stepContent,
+
+        serviceId,
+
+        () => {
+
+            if (stepContent.isConnected) {
+
+                return showStep(5);
+
+            }
+
+        },
+
+        () => {
+
+            if (stepContent.isConnected) {
+
+                return showStep(7);
 
             }
 
