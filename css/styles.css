@@ -2338,3 +2338,268 @@ button.wizard-step:focus-visible {
     outline: 2px solid #2563eb;
     outline-offset: 3px;
 }
+
+/* =====================================================
+   INICIALIZACION DEL SERVICIO
+   ===================================================== */
+
+.initialization-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.initialization-help {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.initialization-message:empty {
+    display: none;
+}
+
+.initialization-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.initialization-panel h3,
+.initialization-group h3,
+.initialization-rotation h4 {
+    margin: 0;
+    color: #172554;
+}
+
+.initialization-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.initialization-field input,
+.initialization-field select,
+.initialization-field textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1e293b;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.initialization-field textarea {
+    resize: vertical;
+}
+
+.initialization-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+button.initialization-tab {
+    width: auto;
+    min-height: 42px;
+    padding: 10px 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #475569;
+    cursor: pointer;
+}
+
+button.initialization-tab-active {
+    background: #172554;
+    border-color: #172554;
+    color: #ffffff;
+}
+
+.initialization-type-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.initialization-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.initialization-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.initialization-table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.initialization-table th {
+    padding: 12px 8px;
+    background: #f1f5f9;
+    color: #475569;
+    text-align: center;
+    font-size: 13px;
+}
+
+.initialization-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+.initialization-table td.initialization-identifier {
+    text-align: left;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.initialization-table input[type="number"] {
+    width: 80px;
+    min-height: 38px;
+    padding: 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    text-align: center;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.initialization-table input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.initialization-field input:focus,
+.initialization-field select:focus,
+.initialization-field textarea:focus,
+.initialization-table input:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+}
+
+.initialization-rotation {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.initialization-warnings {
+    padding: 16px;
+    border: 1px solid #f59e0b;
+    border-radius: 8px;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 14px;
+}
+
+.initialization-validation {
+    padding: 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.initialization-validation-error {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}
+
+.initialization-validation-success {
+    background: #f0fdf4;
+    border-color: #86efac;
+    color: #166534;
+}
+
+.initialization-warnings ul,
+.initialization-validation ul {
+    padding-left: 20px;
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+.initialization-warnings[hidden],
+.initialization-validation[hidden] {
+    display: none;
+}
+
+.initialization-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.initialization-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.initialization-toolbar button,
+.initialization-actions button {
+    width: auto;
+    min-height: 44px;
+}
+
+.initialization-section button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+
+    .initialization-panel {
+        padding: 12px;
+    }
+
+    .initialization-group {
+        padding: 10px;
+    }
+
+    .initialization-rotation {
+        padding: 12px;
+    }
+
+    .initialization-field input,
+    .initialization-field select,
+    .initialization-field textarea {
+        font-size: 16px;
+    }
+
+    .initialization-toolbar,
+    .initialization-actions {
+        flex-direction: column;
+    }
+
+    .initialization-toolbar button,
+    .initialization-actions button {
+        width: 100%;
+    }
+
+}
