@@ -299,9 +299,47 @@ export function renderInitializationDebts(
         };
     }
 
-        function getEditorErrors() {
+            function isDuplicateDebt(debt, excludedIndex = null) {
+        if (!debt.origin_date) {
+            return false;
+        }
+
+        return initialData.debts.some(
+            (existing, index) =>
+                index !== excludedIndex &&
+                existing.debtor_member_id ===
+                    debt.debtor_member_id &&
+                existing.creditor_member_id ===
+                    debt.creditor_member_id &&
+                existing.service_type_id ===
+                    debt.service_type_id &&
+                existing.origin_date ===
+                    debt.origin_date
+        );
+    }
+
+    function getStoredDebtErrors(debt, index) {
         const errors = getInitialDebtErrors(
-            getDebt(),
+            debt,
+            context
+        );
+
+        if (
+            !errors.origin_date &&
+            isDuplicateDebt(debt, index)
+        ) {
+            errors.origin_date =
+                "Existe otra deuda con los mismos trabajadores, tipo y fecha.";
+        }
+
+        return errors;
+    }
+
+    function getEditorErrors() {
+        const debt = getDebt();
+
+        const errors = getInitialDebtErrors(
+            debt,
             context
         );
 
@@ -310,9 +348,16 @@ export function renderInitializationDebts(
                 "Introduce una fecha válida.";
         }
 
+        if (
+            !errors.origin_date &&
+            isDuplicateDebt(debt, editingIndex)
+        ) {
+            errors.origin_date =
+                "Ya existe una deuda entre estos trabajadores, del mismo tipo y con esta fecha.";
+        }
+
         return errors;
     }
-
     function displayEditorErrors(errors = {}) {
         for (const [key, control] of Object.entries(controls)) {
             const previous = control.parentElement.querySelector(
@@ -458,12 +503,12 @@ export function renderInitializationDebts(
                 ) || a.index - b.index;
             });
 
-        for (const { debt, index } of ordered) {
+                for (const { debt, index } of ordered) {
             const row = element("tr");
 
-            const errors = getInitialDebtErrors(
+            const errors = getStoredDebtErrors(
                 debt,
-                context
+                index
             );
 
             const values = [
@@ -754,11 +799,11 @@ export function renderInitializationDebts(
             return false;
         },
 
-        getErrors() {
+               getErrors() {
             return initialData.debts.flatMap(
                 (debt, index) =>
                     Object.entries(
-                        getInitialDebtErrors(debt, context)
+                        getStoredDebtErrors(debt, index)
                     ).map(([key, message]) => ({
                         key: `debt:${index}:${key}`,
                         message
