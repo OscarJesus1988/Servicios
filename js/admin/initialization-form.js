@@ -122,7 +122,241 @@ export function renderInitializationForm(
 
     let dirty = false;
 
-    let loaded = false;
+   let loaded = false;
+
+let validationAttempted = false;
+
+const fieldErrors = new Map();
+
+const fieldControls = new Map();
+
+function registerField(key, control) {
+
+    control.dataset.validationKey = key;
+
+    fieldControls.set(key, control);
+
+}
+
+function refreshFieldErrors() {
+
+    fieldErrors.clear();
+
+    try {
+
+        parseInitializationDate(
+            dateInput.value,
+            context.timezone
+        );
+
+    } catch (error) {
+
+        fieldErrors.set(
+            "effective_at",
+            error.message
+        );
+
+    }
+
+    for (const counter of initialData.counters) {
+
+        for (const [field] of INITIAL_COUNTER_FIELDS) {
+
+            const value = counter[field];
+
+            const key =
+                `${counter.service_type_id}:${counter.member_id}:${field}`;
+
+            if (
+
+                !Number.isInteger(value) ||
+
+                value < 0 ||
+
+                value > 2147483647
+
+            ) {
+
+                fieldErrors.set(
+
+                    key,
+
+                    value === null || value === "" ?
+
+                        "Introduce un valor." :
+
+                        "Introduce un número entero entre 0 y 2147483647."
+
+                );
+
+            }
+
+        }
+
+    }
+
+    for (const rotation of initialData.rotations) {
+
+        const members = context.personnel.filter(
+
+            member =>
+                member.personnel_group ===
+                rotation.personnel_group
+
+        );
+
+        const key =
+            `${rotation.service_type_id}:${rotation.personnel_group}`;
+
+        if (!members.some(
+
+            member =>
+                member.member_id === rotation.next_member_id
+
+        )) {
+
+            fieldErrors.set(
+
+                `${key}:next_member_id`,
+
+                "Selecciona al siguiente titular."
+
+            );
+
+        }
+
+        if (
+
+            rotation.last_member_id !== null &&
+
+            !members.some(
+
+                member =>
+                    member.member_id === rotation.last_member_id
+
+            )
+
+        ) {
+
+            fieldErrors.set(
+
+                `${key}:last_member_id`,
+
+                "Selecciona un trabajador válido."
+
+            );
+
+        }
+
+    }
+
+}
+
+function displayFieldErrors() {
+
+    section.querySelectorAll(
+
+        ".initialization-field-error"
+
+    ).forEach(element => element.remove());
+
+    for (const [key, control] of fieldControls) {
+
+        if (!section.contains(control)) {
+
+            fieldControls.delete(key);
+
+            continue;
+
+        }
+
+        const error = fieldErrors.get(key);
+
+        control.classList.toggle(
+
+            "initialization-invalid",
+
+            Boolean(error)
+
+        );
+
+        control.setAttribute(
+
+            "aria-invalid",
+
+            String(Boolean(error))
+
+        );
+
+        control.removeAttribute("aria-describedby");
+
+        if (error) {
+
+            const errorText = createElement(
+
+                "span",
+
+                "initialization-field-error",
+
+                error
+
+            );
+
+            errorText.id = `initialization-error-${key}`;
+
+            control.setAttribute(
+
+                "aria-describedby",
+
+                errorText.id
+
+            );
+
+            control.after(errorText);
+
+        }
+
+    }
+
+    for (const button of typeTabs.querySelectorAll("button")) {
+
+        const typeId = button.dataset.serviceTypeId;
+
+        const type = context.service_types.find(
+
+            item => item.id === typeId
+
+        );
+
+        if (!type) {
+
+            continue;
+
+        }
+
+        const count = [...fieldErrors.keys()].filter(
+
+            key => key.startsWith(`${typeId}:`)
+
+        ).length;
+
+        button.classList.toggle(
+
+            "initialization-tab-error",
+
+            count > 0
+
+        );
+
+        button.textContent = count > 0 ?
+
+            `${type.name} (${count} ${count === 1 ? "error" : "errores"})` :
+
+            type.name;
+
+    }
+
+}
 
 
     const section = createElement(
@@ -196,6 +430,8 @@ export function renderInitializationForm(
     dateInput.type = "datetime-local";
 
     dateInput.step = "60";
+
+registerField("effective_at", dateInput);
 
 
     const timezoneText = createElement(
@@ -396,28 +632,27 @@ export function renderInitializationForm(
 
     section.append(
 
-        heading,
+    heading,
 
-        description,
+    description,
 
-        message,
+    warnings,
 
-        warnings,
+    generalPanel,
 
-        generalPanel,
+    personnelPanel,
 
-        personnelPanel,
+    pendingInformation,
 
-        validationPanel,
+    validationPanel,
 
-        pendingInformation,
+    message,
 
-        toolbar,
+    toolbar,
 
-        actions
+    actions
 
-    );
-
+);
 
     container.replaceChildren(section);
 
@@ -452,15 +687,23 @@ export function renderInitializationForm(
 
     function markDirty() {
 
-        dirty = true;
+    dirty = true;
 
-        setUnsavedChanges(true);
+    setUnsavedChanges(true);
 
-        clearValidation();
+    clearValidation();
 
-        showMessage("Hay cambios pendientes de guardar.");
+    if (validationAttempted) {
+
+        refreshFieldErrors();
+
+        displayFieldErrors();
 
     }
+
+    showMessage("Hay cambios pendientes de guardar.");
+
+}
 
 
     function updateButtons() {
@@ -645,7 +888,9 @@ export function renderInitializationForm(
             );
 
 
-            const selected = type.id === selectedTypeId;
+            button.dataset.serviceTypeId = type.id;
+
+const selected = type.id === selectedTypeId;
 
 
             button.classList.toggle(
@@ -686,11 +931,17 @@ export function renderInitializationForm(
             });
 
 
-            typeTabs.append(button);
-
-        }
+           typeTabs.append(button);
 
     }
+
+    if (validationAttempted) {
+
+        displayFieldErrors();
+
+    }
+
+}
 
 
     // =================================================
@@ -810,6 +1061,14 @@ export function renderInitializationForm(
                 input.step = "1";
 
                 input.value = counter[field] ?? "";
+
+registerField(
+
+    `${typeId}:${member.member_id}:${field}`,
+
+    input
+
+);
 
 
                 input.setAttribute(
@@ -937,7 +1196,23 @@ export function renderInitializationForm(
 
         const lastSelect = createElement("select");
 
-        const nextSelect = createElement("select");
+const nextSelect = createElement("select");
+
+registerField(
+
+    `${typeId}:${group}:last_member_id`,
+
+    lastSelect
+
+);
+
+registerField(
+
+    `${typeId}:${group}:next_member_id`,
+
+    nextSelect
+
+);
 
 
         lastSelect.append(
@@ -1159,9 +1434,15 @@ export function renderInitializationForm(
 
             typeContent.append(groupPanel);
 
-        }
+    }
+
+    if (validationAttempted) {
+
+        displayFieldErrors();
 
     }
+
+}
 
 
     // =================================================
@@ -1229,11 +1510,17 @@ export function renderInitializationForm(
         }
 
 
-        loaded = true;
+       loaded = true;
 
-        dirty = false;
+dirty = false;
 
-        setUnsavedChanges(false);
+validationAttempted = false;
+
+fieldErrors.clear();
+
+displayFieldErrors();
+
+setUnsavedChanges(false);
 
 
         renderWarnings();
@@ -1395,127 +1682,127 @@ export function renderInitializationForm(
 
     async function validateData() {
 
-        parseInitializationDate(
+    validationAttempted = true;
 
-            dateInput.value,
+    clearValidation();
 
-            context.timezone
+    showMessage();
 
-        );
+    refreshFieldErrors();
 
+    displayFieldErrors();
 
-        const result =
+    if (fieldErrors.size > 0) {
 
-            await validateInitializationPersonnel(
+        showMessage(
 
-                serviceId,
+            `Hay ${fieldErrors.size} ${
 
-                initialData
+                fieldErrors.size === 1 ?
 
-            );
+                    "campo que debes corregir." :
 
+                    "campos que debes corregir."
 
-        if (!section.isConnected) {
+            } Revisa los campos y las pestañas marcados en rojo.`,
 
-            return;
-
-        }
-
-
-        validationPanel.replaceChildren();
-
-        validationPanel.hidden = false;
-
-
-        validationPanel.classList.toggle(
-
-            "initialization-validation-error",
-
-            !result.valid
+            true
 
         );
 
-
-        validationPanel.classList.toggle(
-
-            "initialization-validation-success",
-
-            result.valid
-
-        );
-
-
-        if (result.valid) {
-
-            validationPanel.append(
-
-                createElement(
-
-                    "strong",
-
-                    "",
-
-                    "Contadores y rotaciones correctos."
-
-                ),
-
-                createElement(
-
-                    "p",
-
-                    "",
-
-                    "Esta comprobación no activa el servicio ni sustituye la validación definitiva."
-
-                )
-
-            );
-
-        } else {
-
-            validationPanel.append(
-
-                createElement(
-
-                    "strong",
-
-                    "",
-
-                    "Debes revisar los siguientes datos:"
-
-                )
-
-            );
-
-
-            const list = createElement("ul");
-
-
-            for (const error of result.errors) {
-
-                list.append(
-
-                    createElement("li", "", error)
-
-                );
-
-            }
-
-
-            validationPanel.append(list);
-
-        }
-
-
-        validationPanel.scrollIntoView({
-
-            behavior: "smooth",
-
-            block: "nearest"
-
-        });
+        return;
 
     }
+
+    const result =
+
+        await validateInitializationPersonnel(
+
+            serviceId,
+
+            initialData
+
+        );
+
+    if (!section.isConnected) {
+
+        return;
+
+    }
+
+    validationPanel.replaceChildren();
+
+    validationPanel.hidden = false;
+
+    validationPanel.classList.toggle(
+
+        "initialization-validation-error",
+
+        !result.valid
+
+    );
+
+    validationPanel.classList.toggle(
+
+        "initialization-validation-success",
+
+        result.valid
+
+    );
+
+    if (result.valid) {
+
+        validationPanel.append(
+
+            createElement(
+
+                "strong",
+
+                "",
+
+                "Contadores y rotaciones correctos."
+
+            )
+
+        );
+
+    } else {
+
+        console.warn(
+
+            "Resultado técnico de validación:",
+
+            result.errors
+
+        );
+
+        validationPanel.append(
+
+            createElement(
+
+                "strong",
+
+                "",
+
+                "No se ha podido validar la configuración."
+
+            ),
+
+            createElement(
+
+                "p",
+
+                "",
+
+                "Comprueba que las normas, los tipos de servicio y el personal estén actualizados. Guarda el borrador si necesitas conservar tus cambios y vuelve a comprobar los datos."
+
+            )
+
+        );
+
+    }
+
+}
 
 
     // =================================================
