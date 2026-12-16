@@ -505,12 +505,39 @@ export function renderInitializationAppointments(
 
         if (!period) {
 
-            preview.textContent =
-                "Selecciona el tipo de servicio y su fecha de inicio.";
+    if (type && dateInput.value) {
 
-            return;
+        const weekdays = [
+            "",
+            "lunes",
+            "martes",
+            "miércoles",
+            "jueves",
+            "viernes",
+            "sábado",
+            "domingo"
+        ];
 
-        }
+        showError(
+            dateField,
+            "Este tipo de servicio debe comenzar un " +
+            weekdays[Number(type.start_weekday)] +
+            "."
+        );
+
+        preview.textContent =
+            "Selecciona una fecha de inicio válida.";
+
+    } else {
+
+        preview.textContent =
+            "Selecciona el tipo de servicio y su fecha de inicio.";
+
+    }
+
+    return;
+
+}
 
         preview.textContent =
 
