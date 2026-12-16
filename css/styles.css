@@ -2668,3 +2668,106 @@ button.initialization-tab-active.initialization-tab-error {
 .initialization-message:empty {
     display: none;
 }
+
+/* =====================================================
+   DEUDAS INICIALES
+   ===================================================== */
+
+.initialization-debts {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.initialization-debt-editor {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 16px;
+    background: var(--background, #f1f5f9);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 10px;
+}
+
+.initialization-debt-editor h4,
+.initialization-debt-editor .initialization-toolbar {
+    grid-column: 1 / -1;
+}
+
+.initialization-debt-editor h4 {
+    margin: 0;
+}
+
+.initialization-debt-editor [hidden] {
+    display: none !important;
+}
+
+.initialization-debt-editor input,
+.initialization-debt-editor select,
+.initialization-debt-editor textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.initialization-debt-table {
+    min-width: 800px;
+}
+
+.initialization-debt-table td {
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.initialization-debt-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.initialization-debt-actions button {
+    width: auto;
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+
+.initialization-debt-delete {
+    background: #fee2e2 !important;
+    color: #b91c1c !important;
+    border: 1px solid #fecaca !important;
+}
+
+.initialization-debt-delete:hover {
+    background: #fecaca !important;
+}
+
+.initialization-debt-invalid-cell {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.initialization-debt-list-error {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #b91c1c;
+}
+
+.initialization-debts > button {
+    align-self: flex-start;
+    width: auto;
+}
+
+@media (max-width: 600px) {
+
+    .initialization-debt-editor {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px;
+    }
+
+    .initialization-debt-actions {
+        flex-direction: column;
+    }
+
+}
