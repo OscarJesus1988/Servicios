@@ -18,13 +18,19 @@ import {
 
     validateInitializationDebts,
 
-    getInitializationErrorMessage
+validateInitializationAppointments,
+
+getInitializationErrorMessage
 
 } from "./initialization.js";
 
 import {
     renderInitializationDebts
 } from "./initialization-debts.js";
+
+import {
+    renderInitializationAppointments
+} from "./initialization-appointments.js";
 
 
 import {
@@ -133,6 +139,8 @@ export function renderInitializationForm(
 let validationAttempted = false;
 
 let debtForm = null;
+
+let appointmentForm = null;
 
 const fieldErrors = new Map();
 
@@ -539,7 +547,9 @@ registerField("effective_at", dateInput);
     // VALIDACION
     // =================================================
 
-    const debtsContainer = createElement("div");
+   const debtsContainer = createElement("div");
+
+const appointmentsContainer = createElement("div");
     
     const validationPanel = createElement(
 
@@ -650,9 +660,11 @@ registerField("effective_at", dateInput);
 
     generalPanel,
 
-        personnelPanel,
+appointmentsContainer,
 
-    debtsContainer,
+personnelPanel,
+
+debtsContainer,
 
     pendingInformation,
 
@@ -729,7 +741,9 @@ registerField("effective_at", dateInput);
 
         notesInput.disabled = !editable;
 
-        debtForm?.setEditable(editable);
+       debtForm?.setEditable(editable);
+
+appointmentForm?.setEditable(editable);
 
 
         for (const control of typeContent.querySelectorAll(
@@ -1495,7 +1509,23 @@ registerField(
 
         preparation = newPreparation;
 
-               initialData = preparation.data;
+              initialData = preparation.data;
+
+appointmentForm = renderInitializationAppointments(
+
+    appointmentsContainer,
+
+    context,
+
+    initialData,
+
+    markDirty,
+
+    showMessage,
+
+    performOperation
+
+);
 
         debtForm = renderInitializationDebts(
             debtsContainer,
