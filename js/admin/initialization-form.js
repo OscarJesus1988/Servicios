@@ -14,11 +14,17 @@ import {
 
     saveInitialization,
 
-    validateInitializationPersonnel,
+        validateInitializationPersonnel,
+
+    validateInitializationDebts,
 
     getInitializationErrorMessage
 
 } from "./initialization.js";
+
+import {
+    renderInitializationDebts
+} from "./initialization-debts.js";
 
 
 import {
@@ -125,6 +131,8 @@ export function renderInitializationForm(
    let loaded = false;
 
 let validationAttempted = false;
+
+let debtForm = null;
 
 const fieldErrors = new Map();
 
@@ -531,6 +539,8 @@ registerField("effective_at", dateInput);
     // VALIDACION
     // =================================================
 
+    const debtsContainer = createElement("div");
+    
     const validationPanel = createElement(
 
         "div",
@@ -548,7 +558,7 @@ registerField("effective_at", dateInput);
 
         "initialization-help",
 
-        "Las deudas, deducciones y nombramientos anteriores se incorporarán en los siguientes bloques de inicialización."
+        "Las deducciones y nombramientos anteriores se incorporarán en los siguientes bloques de inicialización."
 
     );
 
@@ -640,7 +650,9 @@ registerField("effective_at", dateInput);
 
     generalPanel,
 
-    personnelPanel,
+        personnelPanel,
+
+    debtsContainer,
 
     pendingInformation,
 
@@ -713,9 +725,11 @@ registerField("effective_at", dateInput);
             loaded && context?.editable && !busy;
 
 
-        dateInput.disabled = !editable;
+                dateInput.disabled = !editable;
 
         notesInput.disabled = !editable;
+
+        debtForm?.setEditable(editable);
 
 
         for (const control of typeContent.querySelectorAll(
@@ -1481,7 +1495,15 @@ registerField(
 
         preparation = newPreparation;
 
-        initialData = preparation.data;
+               initialData = preparation.data;
+
+        debtForm = renderInitializationDebts(
+            debtsContainer,
+            context,
+            initialData,
+            markDirty,
+            showMessage
+        );
 
 
         dateInput.value = newDate;
@@ -1560,7 +1582,14 @@ setUnsavedChanges(false);
     // GUARDAR
     // =================================================
 
-    async function saveData() {
+        async function saveData() {
+
+        if (
+            debtForm &&
+            !debtForm.checkPendingEditor()
+        ) {
+            return;
+        }
 
         const effectiveAt = parseInitializationDate(
 
@@ -1680,7 +1709,7 @@ setUnsavedChanges(false);
     // COMPROBAR DATOS
     // =================================================
 
-    async function validateData() {
+        async function validateData() {
 
     validationAttempted = true;
 
@@ -1688,9 +1717,28 @@ setUnsavedChanges(false);
 
     showMessage();
 
+    if (
+        debtForm &&
+        !debtForm.checkPendingEditor()
+    ) {
+        return;
+    }
+
     refreshFieldErrors();
 
     displayFieldErrors();
+
+    const debtErrors = debtForm?.getErrors() || [];
+
+    if (debtErrors.length > 0) {
+
+        showMessage(
+            "Existen deudas incorrectas. Revisa los campos marcados en rojo en el listado de deudas.",
+            true
+        );
+
+        return;
+    }
 
     if (fieldErrors.size > 0) {
 
@@ -1714,15 +1762,31 @@ setUnsavedChanges(false);
 
     }
 
-    const result =
+       const [personnelResult, debtsResult] =
+        await Promise.all([
 
-        await validateInitializationPersonnel(
+            validateInitializationPersonnel(
+                serviceId,
+                initialData
+            ),
 
-            serviceId,
+            validateInitializationDebts(
+                serviceId,
+                initialData
+            )
 
-            initialData
+        ]);
 
-        );
+    const result = {
+        valid:
+            personnelResult.valid &&
+            debtsResult.valid,
+
+        errors: [
+            ...personnelResult.errors,
+            ...debtsResult.errors
+        ]
+    };
 
     if (!section.isConnected) {
 
@@ -1760,7 +1824,7 @@ setUnsavedChanges(false);
 
                 "",
 
-                "Contadores y rotaciones correctos."
+                "Contadores, rotaciones y deudas correctos."
 
             )
 
