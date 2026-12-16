@@ -185,7 +185,7 @@ function refreshFieldErrors() {
 
                         "Introduce un valor." :
 
-                        "Introduce un número entero entre 0 y 2147483647."
+                        "Introduce un número entero igual o superior a cero."
 
                 );
 
