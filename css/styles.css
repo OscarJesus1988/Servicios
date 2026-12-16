@@ -2771,3 +2771,9 @@ button.initialization-tab-active.initialization-tab-error {
     }
 
 }
+
+/* Observaciones de deuda a ancho completo */
+
+.initialization-debt-notes {
+    grid-column: 1 / -1;
+}
