@@ -568,8 +568,7 @@ const appointmentsContainer = createElement("div");
 
         "initialization-help",
 
-        "Las deducciones y nombramientos anteriores se incorporarán en los siguientes bloques de inicialización."
-
+        "Las deducciones podrán incorporarse posteriormente, una vez activado el servicio."
     );
 
 
@@ -1615,11 +1614,18 @@ setUnsavedChanges(false);
         async function saveData() {
 
         if (
-            debtForm &&
-            !debtForm.checkPendingEditor()
-        ) {
-            return;
-        }
+    appointmentForm &&
+    !appointmentForm.checkPendingEditor()
+) {
+    return;
+}
+
+if (
+    debtForm &&
+    !debtForm.checkPendingEditor()
+) {
+    return;
+}
 
         const effectiveAt = parseInitializationDate(
 
@@ -1748,17 +1754,38 @@ setUnsavedChanges(false);
     showMessage();
 
     if (
-        debtForm &&
-        !debtForm.checkPendingEditor()
-    ) {
-        return;
-    }
+    appointmentForm &&
+    !appointmentForm.checkPendingEditor()
+) {
+    return;
+}
+
+if (
+    debtForm &&
+    !debtForm.checkPendingEditor()
+) {
+    return;
+}
 
     refreshFieldErrors();
 
     displayFieldErrors();
 
-    const debtErrors = debtForm?.getErrors() || [];
+    const appointmentErrors =
+    appointmentForm?.getErrors() || [];
+
+if (appointmentErrors.length > 0) {
+
+    showMessage(
+        "Hay nombramientos incorrectos. Revisa los errores marcados en rojo.",
+        true
+    );
+
+    return;
+
+}
+
+const debtErrors = debtForm?.getErrors() || [];
 
     if (debtErrors.length > 0) {
 
@@ -1792,31 +1819,47 @@ setUnsavedChanges(false);
 
     }
 
-       const [personnelResult, debtsResult] =
-        await Promise.all([
+       const [
+    personnelResult,
+    debtsResult,
+    appointmentsResult
+] = await Promise.all([
 
-            validateInitializationPersonnel(
-                serviceId,
-                initialData
-            ),
+    validateInitializationPersonnel(
+        serviceId,
+        initialData
+    ),
 
-            validateInitializationDebts(
-                serviceId,
-                initialData
-            )
+    validateInitializationDebts(
+        serviceId,
+        initialData
+    ),
 
-        ]);
+    validateInitializationAppointments(
+        serviceId,
+        initialData
+    )
 
-    const result = {
-        valid:
-            personnelResult.valid &&
-            debtsResult.valid,
+]);
 
-        errors: [
-            ...personnelResult.errors,
-            ...debtsResult.errors
-        ]
-    };
+const result = {
+
+    valid:
+        personnelResult.valid &&
+        debtsResult.valid &&
+        appointmentsResult.valid,
+
+    errors: [
+
+        ...personnelResult.errors,
+
+        ...debtsResult.errors,
+
+        ...appointmentsResult.errors
+
+    ]
+
+};
 
     if (!section.isConnected) {
 
@@ -1854,7 +1897,7 @@ setUnsavedChanges(false);
 
                 "",
 
-                "Contadores, rotaciones y deudas correctos."
+               "Nombramientos, contadores, rotaciones y deudas correctos."
 
             )
 
