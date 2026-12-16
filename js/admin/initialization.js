@@ -364,8 +364,12 @@ backup_completed:
             rotations,
 
             debts: Array.isArray(previousData.debts) ?
-                previousData.debts :
-                []
+    previousData.debts :
+    [],
+
+appointments: Array.isArray(previousData.appointments) ?
+    previousData.appointments :
+    []
 
         },
 
@@ -759,6 +763,52 @@ export async function validateInitializationDebts(
 
     return result;
 }
+
+export async function calculateInitializationPeriod(
+    serviceId,
+    typeId,
+    startDate
+) {
+
+    return executeRpc(
+        "calculate_initialization_period",
+        {
+            target_service_id: serviceId,
+            target_service_type_id: typeId,
+            selected_start_date: startDate
+        }
+    );
+
+}
+
+
+export async function validateInitializationAppointments(
+    serviceId,
+    initialData
+) {
+
+    const result = await executeRpc(
+        "validate_initialization_appointments",
+        {
+            target_service_id: serviceId,
+            supplied_data: initialData
+        }
+    );
+
+    if (
+        !result ||
+        typeof result.valid !== "boolean" ||
+        !Array.isArray(result.errors)
+    ) {
+        throw new Error(
+            "No se ha podido comprobar el listado de nombramientos."
+        );
+    }
+
+    return result;
+
+}
+
 
 export function getInitializationErrorMessage(error) {
 
