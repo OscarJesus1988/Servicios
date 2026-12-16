@@ -2777,3 +2777,74 @@ button.initialization-tab-active.initialization-tab-error {
 .initialization-debt-notes {
     grid-column: 1 / -1;
 }
+
+/* ==========================================
+   NOMBRAMIENTOS INICIALES
+   ========================================== */
+
+.initialization-appointment-editor {
+    display: grid;
+    grid-template-columns: repeat(
+        2, minmax(0, 1fr)
+    );
+    gap: 16px;
+    margin: 20px 0;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+}
+
+.initialization-appointment-full {
+    grid-column: 1 / -1;
+}
+
+.initialization-appointment-preview {
+    margin: 0;
+    padding: 12px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    color: var(--color-primary);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.initialization-appointment-error {
+    display: block;
+    margin-top: 5px;
+    color: var(--color-error);
+    font-size: 13px;
+}
+
+.initialization-appointments [aria-invalid="true"] {
+    border-color: var(--color-error);
+    outline: 1px solid var(--color-error);
+}
+
+.initialization-appointments textarea {
+    width: 100%;
+    resize: vertical;
+    min-height: 65px;
+}
+
+.initialization-appointments .initialization-table {
+    min-width: 760px;
+}
+
+.initialization-appointments td button {
+    min-height: 34px;
+    padding: 8px 10px;
+    margin: 3px;
+    font-size: 12px;
+}
+
+@media (max-width: 600px) {
+
+    .initialization-appointment-editor {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px;
+        gap: 12px;
+    }
+
+}
