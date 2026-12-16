@@ -355,13 +355,17 @@ backup_completed:
 
     return {
 
-        data: {
+                data: {
 
             ...previousData,
 
             counters,
 
-            rotations
+            rotations,
+
+            debts: Array.isArray(previousData.debts) ?
+                previousData.debts :
+                []
 
         },
 
@@ -730,6 +734,31 @@ export async function validateInitializationPersonnel(
 // =====================================================
 // MENSAJES DE ERROR
 // =====================================================
+
+export async function validateInitializationDebts(
+    serviceId,
+    initialData
+) {
+    const result = await executeRpc(
+        "validate_initialization_debts",
+        {
+            target_service_id: serviceId,
+            supplied_data: initialData
+        }
+    );
+
+    if (
+        !result ||
+        typeof result.valid !== "boolean" ||
+        !Array.isArray(result.errors)
+    ) {
+        throw new Error(
+            "No se han podido comprobar las deudas iniciales."
+        );
+    }
+
+    return result;
+}
 
 export function getInitializationErrorMessage(error) {
 
