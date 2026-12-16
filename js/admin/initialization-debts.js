@@ -163,21 +163,14 @@ export function renderInitializationDebts(
     const dateInput = element("input");
     dateInput.type = "date";
 
-    const quantityInput = element("input");
-    quantityInput.type = "number";
-    quantityInput.min = "1";
-    quantityInput.step = "1";
-    quantityInput.value = "1";
-
     const notesInput = element("textarea");
     notesInput.rows = 2;
 
-    const controls = {
+        const controls = {
         debtor_member_id: debtorSelect,
         creditor_member_id: creditorSelect,
         service_type_id: typeSelect,
         origin_date: dateInput,
-        quantity: quantityInput,
         notes: notesInput
     };
 
@@ -231,9 +224,13 @@ export function renderInitializationDebts(
         );
     }
 
-    const quantityField = field(
-        "Número de servicios que debe",
-        quantityInput
+       const notesField = field(
+        "Observaciones (opcionales)",
+        notesInput
+    );
+
+    notesField.classList.add(
+        "initialization-debt-notes"
     );
 
     const addButton = button("Añadir deuda");
@@ -255,14 +252,13 @@ export function renderInitializationDebts(
         cancelButton
     );
 
-    editor.append(
+       editor.append(
         editorHeading,
         field("Deudor", debtorSelect),
         field("Acreedor", creditorSelect),
         field("Tipo de servicio", typeSelect),
         field("Fecha de origen (opcional)", dateInput),
-        quantityField,
-        field("Observaciones (opcionales)", notesInput),
+        notesField,
         editorActions
     );
 
@@ -303,24 +299,11 @@ export function renderInitializationDebts(
         };
     }
 
-    function getEditorErrors() {
+        function getEditorErrors() {
         const errors = getInitialDebtErrors(
             getDebt(),
             context
         );
-
-        const quantity = quantityInput.valueAsNumber;
-
-        if (
-            editingIndex === null &&
-            (
-                !Number.isSafeInteger(quantity) ||
-                quantity < 1
-            )
-        ) {
-            errors.quantity =
-                "Introduce un número entero mayor que cero.";
-        }
 
         if (dateInput.validity.badInput) {
             errors.origin_date =
@@ -371,7 +354,7 @@ export function renderInitializationDebts(
         }
     }
 
-    function resetEditor() {
+       function resetEditor() {
         editingIndex = null;
         attempted = false;
 
@@ -379,10 +362,8 @@ export function renderInitializationDebts(
         creditorSelect.value = "";
         typeSelect.value = "";
         dateInput.value = "";
-        quantityInput.value = "1";
         notesInput.value = "";
 
-        quantityField.hidden = false;
         cancelButton.hidden = true;
 
         editorHeading.textContent = "Añadir deuda";
@@ -578,7 +559,6 @@ export function renderInitializationDebts(
                 notesInput.value =
                     debt.notes || "";
 
-                quantityField.hidden = true;
                 cancelButton.hidden = false;
 
                 editorHeading.textContent =
@@ -650,7 +630,7 @@ export function renderInitializationDebts(
         updateControls();
     }
 
-    function hasPendingEditor() {
+       function hasPendingEditor() {
         return (
             editingIndex !== null ||
             debtorSelect.value !== "" ||
@@ -658,7 +638,6 @@ export function renderInitializationDebts(
             typeSelect.value !== "" ||
             dateInput.value !== "" ||
             notesInput.value !== "" ||
-            quantityInput.value !== "1" ||
             dateInput.validity.badInput
         );
     }
@@ -683,40 +662,35 @@ export function renderInitializationDebts(
             return;
         }
 
-        const debt = getDebt();
+                const debt = getDebt();
+
+        const updatedDebts = [...initialData.debts];
 
         if (editingIndex !== null) {
-            initialData.debts[editingIndex] = debt;
+            updatedDebts[editingIndex] = debt;
         } else {
-            const quantity = quantityInput.valueAsNumber;
-
-            // Protección técnica del tamaño del borrador.
-            const encoder = new TextEncoder();
-
-            const currentSize = encoder.encode(
-                JSON.stringify(initialData)
-            ).length;
-
-            const debtSize = encoder.encode(
-                JSON.stringify(debt)
-            ).length + 1;
-
-            if (
-                currentSize + debtSize * quantity >
-                1000000
-            ) {
-                showMessage(
-                    "Esta cantidad supera la capacidad técnica del borrador de inicialización.",
-                    true
-                );
-
-                return;
-            }
-
-            for (let i = 0; i < quantity; i++) {
-                initialData.debts.push({ ...debt });
-            }
+            updatedDebts.push(debt);
         }
+
+        const encoder = new TextEncoder();
+
+        const updatedSize = encoder.encode(
+            JSON.stringify({
+                ...initialData,
+                debts: updatedDebts
+            })
+        ).length;
+
+        if (updatedSize > 1000000) {
+            showMessage(
+                "Se ha superado la capacidad técnica del borrador de inicialización.",
+                true
+            );
+
+            return;
+        }
+
+        initialData.debts = updatedDebts;
 
         resetEditor();
         renderList();
