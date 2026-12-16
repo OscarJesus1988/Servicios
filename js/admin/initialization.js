@@ -141,17 +141,17 @@ export function prepareInitializationData(context) {
 
                 service_type_id: type.id,
 
-                completed_services:
-                    previous?.completed_services ?? 0,
+               completed_services:
+    previous ? previous.completed_services ?? null : 0,
 
-                recognized_services:
-                    previous?.recognized_services ?? 0,
+recognized_services:
+    previous ? previous.recognized_services ?? null : 0,
 
-                pending_recoveries:
-                    previous?.pending_recoveries ?? 0,
+pending_recoveries:
+    previous ? previous.pending_recoveries ?? null : 0,
 
-                backup_completed:
-                    previous?.backup_completed ?? false
+backup_completed:
+    previous?.backup_completed ?? false
 
             });
 
