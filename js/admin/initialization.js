@@ -1,5 +1,9 @@
 import { supabase } from "../supabase.js";
 
+import {
+    prepareIndividualCounter
+} from "./initialization-individual.js";
+
 
 // =====================================================
 // CONSTANTES
@@ -151,7 +155,9 @@ pending_recoveries:
     previous ? previous.pending_recoveries ?? null : 0,
 
 backup_completed:
-    previous?.backup_completed ?? false
+    previous?.backup_completed ?? false,
+
+...prepareIndividualCounter(previous)
 
             });
 
@@ -803,6 +809,38 @@ export async function validateInitializationAppointments(
         throw new Error(
             "No se ha podido comprobar el listado de nombramientos."
         );
+    }
+
+    return result;
+
+}
+
+
+export async function validateInitializationSituation(
+    serviceId,
+    initialData,
+    effectiveAt
+) {
+
+    const result = await executeRpc(
+        "validate_initialization_situation",
+        {
+            target_service_id: serviceId,
+            supplied_data: initialData,
+            selected_effective_at: effectiveAt
+        }
+    );
+
+    if (
+        !result ||
+        typeof result.valid !== "boolean" ||
+        !Array.isArray(result.errors)
+    ) {
+
+        throw new Error(
+            "No se ha podido comprobar la situación individual."
+        );
+
     }
 
     return result;
