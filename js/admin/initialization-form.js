@@ -14,7 +14,7 @@ import {
 
     saveInitialization,
 
-        validateInitializationPersonnel,
+         validateInitializationSituation,
 
     validateInitializationDebts,
 
@@ -31,6 +31,11 @@ import {
 import {
     renderInitializationAppointments
 } from "./initialization-appointments.js";
+
+import {
+    getIndividualErrors,
+    renderIndividualSituations
+} from "./initialization-individual.js";
 
 
 import {
@@ -211,7 +216,26 @@ function refreshFieldErrors() {
 
     }
 
-    for (const rotation of initialData.rotations) {
+    for (const counter of initialData.counters) {
+
+    const errors = getIndividualErrors(
+        counter,
+        context,
+        dateInput.value.slice(0, 10)
+    );
+
+    for (const [field, message] of errors) {
+
+        fieldErrors.set(
+            `${counter.service_type_id}:${counter.member_id}:${field}`,
+            message
+        );
+
+    }
+
+}
+
+for (const rotation of initialData.rotations) {
 
         const members = context.personnel.filter(
 
@@ -306,9 +330,17 @@ function displayFieldErrors() {
 
         control.removeAttribute("aria-describedby");
 
-        if (error) {
+       if (error) {
 
-            const errorText = createElement(
+    const individualCard = control.closest(
+        ".initialization-individual-card"
+    );
+
+    if (individualCard) {
+        individualCard.open = true;
+    }
+
+    const errorText = createElement(
 
                 "span",
 
@@ -747,7 +779,7 @@ appointmentForm?.setEditable(editable);
 
         for (const control of typeContent.querySelectorAll(
 
-            "input, select, button"
+            "input, select, textarea, button"
 
         )) {
 
@@ -1444,15 +1476,31 @@ registerField(
 
                     ),
 
-                    renderRotation(
+                    renderIndividualSituations(
 
-                        members,
+    members,
 
-                        selectedTypeId,
+    selectedTypeId,
 
-                        group
+    context,
 
-                    )
+    initialData,
+
+    markDirty,
+
+    registerField
+
+),
+
+renderRotation(
+
+    members,
+
+    selectedTypeId,
+
+    group
+
+)
 
                 );
 
@@ -1825,10 +1873,18 @@ const debtErrors = debtForm?.getErrors() || [];
     appointmentsResult
 ] = await Promise.all([
 
-    validateInitializationPersonnel(
-        serviceId,
-        initialData
-    ),
+    validateInitializationSituation(
+
+    serviceId,
+
+    initialData,
+
+    parseInitializationDate(
+        dateInput.value,
+        context.timezone
+    )
+
+),
 
     validateInitializationDebts(
         serviceId,
@@ -1897,7 +1953,7 @@ const result = {
 
                 "",
 
-               "Nombramientos, contadores, rotaciones y deudas correctos."
+              "Nombramientos, contadores, situación individual, rotaciones y deudas correctos."
 
             )
 
