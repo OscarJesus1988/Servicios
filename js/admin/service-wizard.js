@@ -28,6 +28,9 @@ import { renderPersonnelForm }
 import { renderInitializationForm }
     from "./initialization-form.js";
 
+import { renderServiceActivationForm }
+    from "./service-activation-form.js";
+
 // Pasos del asistente
 
 export const WIZARD_STEPS = Object.freeze([
@@ -664,6 +667,30 @@ if (index === 6) {
 
 }
 
+
+if (index === 7) {
+
+    renderServiceActivationForm(
+
+        stepContent,
+
+        serviceId,
+
+        () => {
+
+            if (stepContent.isConnected) {
+
+                return showStep(6);
+
+            }
+
+        }
+
+    );
+
+    return;
+
+}
 
 // Pasos pendientes de desarrollo
 
