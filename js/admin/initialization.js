@@ -848,6 +848,49 @@ export async function validateInitializationSituation(
 }
 
 
+export async function validateInitializationCommitments(
+    serviceId,
+    initialData,
+    effectiveAt
+) {
+
+    const result = await executeRpc(
+
+        "validate_initialization_commitments",
+
+        {
+
+            target_service_id: serviceId,
+
+            supplied_data: initialData,
+
+            selected_effective_at: effectiveAt
+
+        }
+
+    );
+
+    if (
+
+        !result ||
+
+        typeof result.valid !== "boolean" ||
+
+        !Array.isArray(result.errors)
+
+    ) {
+
+        throw new Error(
+            "No se han podido comprobar los compromisos iniciales."
+        );
+
+    }
+
+    return result;
+
+}
+
+
 export function getInitializationErrorMessage(error) {
 
     if (error?.code === "42501") {
