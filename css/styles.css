@@ -2829,7 +2829,7 @@ button.initialization-tab-active.initialization-tab-error {
 }
 
 .initialization-appointments .initialization-table {
-    min-width: 760px;
+    min-width: 900px;
 }
 
 .initialization-appointments td button {
