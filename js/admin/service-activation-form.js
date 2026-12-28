@@ -61,7 +61,7 @@ export function renderServiceActivationForm(
 
         "section",
 
-        "service-form-section initialization-section"
+"service-form-section initialization-section activation-section"
 
     );
 
@@ -253,10 +253,17 @@ export function renderServiceActivationForm(
         content.append(
 
             el(
-                "p",
-                "initialization-help",
-                status
-            )
+    "span",
+
+    review.validated ||
+    review.service_status === "active"
+
+        ? "activation-status activation-status-success"
+
+        : "activation-status activation-status-pending",
+
+    status
+)
 
         );
 
@@ -271,11 +278,17 @@ export function renderServiceActivationForm(
 
                     timeZone: review.timezone,
 
-                    dateStyle: "short",
+                    day: "2-digit",
 
-                    timeStyle: "short",
+month: "2-digit",
 
-                    hourCycle: "h23"
+year: "numeric",
+
+hour: "2-digit",
+
+minute: "2-digit",
+
+hourCycle: "h23"
 
                 }
 
@@ -308,7 +321,7 @@ export function renderServiceActivationForm(
 
             "table",
 
-            "initialization-table"
+"initialization-table activation-summary-table"
 
         );
 
@@ -415,9 +428,9 @@ export function renderServiceActivationForm(
 
                     "p",
 
-                    "status-success",
+                    "status-success activation-review-success",
 
-                    review.validated
+review.validated
 
                         ? "El borrador está validado. Aún no se ha aplicado."
 
