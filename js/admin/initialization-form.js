@@ -14,11 +14,7 @@ import {
 
     saveInitialization,
 
-         validateInitializationSituation,
-
-    validateInitializationDebts,
-
-validateInitializationAppointments,
+validateInitializationCommitments,
 
 getInitializationErrorMessage
 
@@ -1867,13 +1863,7 @@ const debtErrors = debtForm?.getErrors() || [];
 
     }
 
-       const [
-    personnelResult,
-    debtsResult,
-    appointmentsResult
-] = await Promise.all([
-
-    validateInitializationSituation(
+const result = await validateInitializationCommitments(
 
     serviceId,
 
@@ -1884,38 +1874,7 @@ const debtErrors = debtForm?.getErrors() || [];
         context.timezone
     )
 
-),
-
-    validateInitializationDebts(
-        serviceId,
-        initialData
-    ),
-
-    validateInitializationAppointments(
-        serviceId,
-        initialData
-    )
-
-]);
-
-const result = {
-
-    valid:
-        personnelResult.valid &&
-        debtsResult.valid &&
-        appointmentsResult.valid,
-
-    errors: [
-
-        ...personnelResult.errors,
-
-        ...debtsResult.errors,
-
-        ...appointmentsResult.errors
-
-    ]
-
-};
+);
 
     if (!section.isConnected) {
 
@@ -1977,7 +1936,7 @@ const result = {
 
                 "",
 
-                "No se ha podido validar la configuración."
+"Hay datos de la inicialización que requieren revisión."
 
             ),
 
@@ -1987,12 +1946,30 @@ const result = {
 
                 "",
 
-                "Comprueba que las normas, los tipos de servicio y el personal estén actualizados. Guarda el borrador si necesitas conservar tus cambios y vuelve a comprobar los datos."
+"Revisa los nombramientos, las deudas y las recuperaciones pendientes."
 
             )
 
         );
 
+const errorList = createElement("ul");
+
+for (const error of result.errors) {
+
+    errorList.appendChild(
+
+        createElement(
+            "li",
+            "",
+            String(error)
+        )
+
+    );
+
+}
+
+validationPanel.appendChild(errorList);
+        
     }
 
 }
