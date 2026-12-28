@@ -752,7 +752,9 @@ debtsContainer,
 
     }
 
-    showMessage("Hay cambios pendientes de guardar.");
+showMessage("Hay cambios pendientes de guardar.");
+
+updateButtons();
 
 }
 
@@ -804,13 +806,28 @@ appointmentForm?.setEditable(editable);
         backButton.disabled = busy;
 
 
-        // La activacion definitiva sigue pendiente.
+       const hasDraft =
+    context?.initialization?.configured === true;
 
-        continueButton.disabled = true;
 
-        continueButton.title =
+continueButton.disabled =
 
-            "Completa primero los bloques pendientes de inicialización.";
+    busy ||
+
+    !loaded ||
+
+    !hasDraft ||
+
+    dirty;
+
+
+continueButton.title =
+
+    !hasDraft || dirty
+
+        ? "Guarda el borrador antes de continuar."
+
+        : "Revisar el borrador guardado.";
 
     }
 
@@ -2022,7 +2039,31 @@ validationPanel.appendChild(errorList);
     });
 
 
-    backButton.addEventListener("click", () => {
+continueButton.addEventListener("click", () => {
+
+    if (
+
+        busy ||
+
+        dirty ||
+
+        !context?.initialization?.configured
+
+    ) {
+
+        return;
+
+    }
+
+
+    setUnsavedChanges(false);
+
+    onContinue();
+
+});
+
+
+backButton.addEventListener("click", () => {
 
         if (busy) {
 
