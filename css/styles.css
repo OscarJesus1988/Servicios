@@ -2910,3 +2910,106 @@ button.initialization-tab-active.initialization-tab-error {
     }
 
 }
+
+/* ==========================================
+   VALIDACION Y ACTIVACION
+   ========================================== */
+
+.activation-section .initialization-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+}
+
+.activation-section .initialization-panel h3,
+.activation-section .initialization-panel p {
+    margin: 0;
+}
+
+.activation-section > p:empty {
+    display: none;
+}
+
+.activation-status {
+    align-self: flex-start;
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.activation-status-pending {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.activation-status-success {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.activation-summary-table {
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+}
+
+.activation-summary-table tbody th,
+.activation-summary-table tbody td {
+    padding: 12px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--color-border);
+    background: transparent;
+}
+
+.activation-summary-table tbody th {
+    text-align: left;
+    font-weight: normal;
+    color: var(--color-text);
+    white-space: normal;
+}
+
+.activation-summary-table tbody td {
+    width: 80px;
+    text-align: right;
+    color: var(--color-primary);
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+.activation-summary-table tbody tr:nth-child(odd) {
+    background: #f8fafc;
+}
+
+.activation-review-success {
+    padding: 14px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    color: #15803d;
+}
+
+.activation-section .service-form-actions {
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+
+    .activation-section .initialization-panel {
+        padding: 12px;
+    }
+
+    .activation-summary-table tbody th,
+    .activation-summary-table tbody td {
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+
+    .activation-summary-table tbody td {
+        width: 50px;
+    }
+
+}
