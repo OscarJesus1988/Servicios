@@ -289,19 +289,87 @@ export function renderInitializationAppointments(
         backupInput
     );
 
-    const notesField = field(
-        "Observaciones",
-        notesInput,
-        true
-    );
+    const reasonInput = select(
+
+    "initial-appointment-reason",
+
+    "Selecciona un motivo",
+
+    [
+
+        ["natural", "Servicio propio"],
+
+        ["absence_recovery", "Recuperación por ausencia pendiente"],
+
+        ["planned_recovery", "Recuperación por ausencia futura prevista"],
+
+        ["debt_repayment", "Devolución de deuda"],
+
+        ["exchange_cover", "Intercambio de servicio"]
+
+    ]
+
+);
+
+
+const naturalMemberInput = select(
+
+    "initial-appointment-natural-member",
+
+    "Selecciona un trabajador",
+
+    memberOptions
+
+);
+
+
+const extraOpenInput = select(
+
+    "initial-appointment-extra-open",
+
+    "Seleccionar",
+
+    [
+        ["yes", "Sí"],
+        ["no", "No"]
+    ]
+
+);
+
+
+const reasonField = field(
+    "Motivo del nombramiento",
+    reasonInput
+);
+
+const naturalMemberField = field(
+    "Trabajador al que correspondía el turno",
+    naturalMemberInput
+);
+
+const extraOpenField = field(
+    "¿Estaba abierto el cuadrante de extraordinarios?",
+    extraOpenInput,
+    true
+);
+
+
+const notesField = field(
+    "Observaciones",
+    notesInput,
+    true
+);
 
     const fields = [
-        typeField,
-        dateField,
-        holderField,
-        backupField,
-        notesField
-    ];
+    typeField,
+    dateField,
+    holderField,
+    backupField,
+    reasonField,
+    naturalMemberField,
+    extraOpenField,
+    notesField
+];
 
     const actions = element(
         "div",
@@ -452,9 +520,128 @@ export function renderInitializationAppointments(
 
         }
 
-        if (period) {
+       const kind = row?.assignment_kind;
 
-            const overlaps = appointments.some(
+const naturalMember = getMember(
+    row?.natural_member_id
+);
+
+const holder = getMember(
+    row?.holder_member_id
+);
+
+
+if (![
+
+    "natural",
+
+    "absence_recovery",
+
+    "planned_recovery",
+
+    "debt_repayment",
+
+    "exchange_cover"
+
+].includes(kind)) {
+
+    errors.push([
+
+        reasonField,
+
+        "Selecciona el motivo del nombramiento."
+
+    ]);
+
+} else if (kind === "natural") {
+
+    if (
+        row.natural_member_id !==
+        row.holder_member_id
+    ) {
+
+        errors.push([
+
+            reasonField,
+
+            "El turno natural debe corresponder al titular."
+
+        ]);
+
+    }
+
+} else if ([
+
+    "absence_recovery",
+
+    "planned_recovery"
+
+].includes(kind)) {
+
+    if (row.natural_member_id != null) {
+
+        errors.push([
+
+            reasonField,
+
+            "La recuperación no consume otro turno natural."
+
+        ]);
+
+    }
+
+} else {
+
+    if (
+
+        !naturalMember ||
+
+        row.natural_member_id ===
+            row.holder_member_id
+
+    ) {
+
+        errors.push([
+
+            naturalMemberField,
+
+            "Selecciona un trabajador distinto del titular."
+
+        ]);
+
+    }
+
+    if (
+
+        kind === "debt_repayment" &&
+
+        holder &&
+
+        naturalMember &&
+
+        holder.personnel_group !==
+            naturalMember.personnel_group &&
+
+        row.extraordinary_open !== true
+
+    ) {
+
+        errors.push([
+
+            extraOpenField,
+
+            "El cuadrante de extraordinarios debe estar abierto."
+
+        ]);
+
+    }
+
+}
+
+
+if (period) {
+
+    const overlaps = appointments.some(
                 (other, index) => {
 
                     if (index === ignoredIndex) {
@@ -492,7 +679,65 @@ export function renderInitializationAppointments(
 
     // VISTA PREVIA DEL PERIODO
 
-    function updatePreview() {
+    function updateAssignmentFields() {
+
+    const needsOther = [
+
+        "debt_repayment",
+
+        "exchange_cover"
+
+    ].includes(reasonInput.value);
+
+
+    naturalMemberInput.parentElement.hidden =
+        !needsOther;
+
+
+    if (!needsOther) {
+
+        naturalMemberInput.value = "";
+
+    }
+
+
+    const holder = getMember(
+        holderInput.value
+    );
+
+    const naturalMember = getMember(
+        naturalMemberInput.value
+    );
+
+
+    const needsExtraConfirmation =
+
+        reasonInput.value === "debt_repayment" &&
+
+        holder &&
+
+        naturalMember &&
+
+        holder.personnel_group !==
+            naturalMember.personnel_group;
+
+
+    extraOpenInput.parentElement.hidden =
+        !needsExtraConfirmation;
+
+
+    if (!needsExtraConfirmation) {
+
+        extraOpenInput.value = "";
+
+    }
+
+}
+
+
+function updatePreview() {
+
+    updateAssignmentFields();
 
         const type = getType(
             typeInput.value
@@ -634,8 +879,30 @@ export function renderInitializationAppointments(
                 backup_member_id:
                     backupInput.value,
 
-                notes:
-                    notesInput.value.trim()
+                assignment_kind:
+    reasonInput.value,
+
+natural_member_id:
+
+    reasonInput.value === "natural"
+        ? holderInput.value
+        : [
+
+            "debt_repayment",
+
+            "exchange_cover"
+
+        ].includes(reasonInput.value)
+
+            ? naturalMemberInput.value || null
+
+            : null,
+
+extraordinary_open:
+    extraOpenInput.value === "yes",
+
+notes:
+    notesInput.value.trim()
 
             };
 
@@ -754,6 +1021,7 @@ export function renderInitializationAppointments(
             "Finalización",
             "Titular",
             "Imaginaria",
+            "Motivo",
             "Observaciones",
             "Acciones"
 
@@ -815,7 +1083,47 @@ export function renderInitializationAppointments(
                 getMember(row?.backup_member_id)
                     ?.identifier ?? "No disponible",
 
-                row?.notes ?? "—"
+               (
+    {
+
+        natural: "Servicio propio",
+
+        absence_recovery: "Recuperación pendiente",
+
+        planned_recovery: "Recuperación prevista",
+
+        debt_repayment: "Devolución de deuda",
+
+        exchange_cover: "Intercambio"
+
+    }[row?.assignment_kind] ?? "Por configurar"
+)
+
++
+
+(
+
+    [
+
+        "debt_repayment",
+
+        "exchange_cover"
+
+    ].includes(row?.assignment_kind)
+
+        ? " — " + (
+
+            getMember(
+                row?.natural_member_id
+            )?.identifier ?? "Sin seleccionar"
+
+        )
+
+        : ""
+
+),
+
+row?.notes ?? "—"
 
             ]) {
 
@@ -866,8 +1174,39 @@ export function renderInitializationAppointments(
                     backupInput.value =
                         row?.backup_member_id ?? "";
 
-                    notesInput.value =
-                        row?.notes ?? "";
+                   reasonInput.value =
+    row?.assignment_kind ?? "";
+
+naturalMemberInput.value =
+
+    [
+
+        "debt_repayment",
+
+        "exchange_cover"
+
+    ].includes(row?.assignment_kind)
+
+        ? row?.natural_member_id ?? ""
+
+        : "";
+
+
+extraOpenInput.value =
+
+    row?.extraordinary_open === true
+
+        ? "yes"
+
+        : row?.extraordinary_open === false
+
+            ? "no"
+
+            : "";
+
+
+notesInput.value =
+    row?.notes ?? "";
 
                     addButton.textContent =
                         "Guardar modificación";
@@ -950,7 +1289,7 @@ export function renderInitializationAppointments(
                     ).join(" ")
                 );
 
-                errorCell.colSpan = 7;
+                errorCell.colSpan = 8;
 
                 errorRow.appendChild(errorCell);
 
