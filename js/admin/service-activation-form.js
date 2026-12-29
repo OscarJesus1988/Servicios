@@ -54,7 +54,9 @@ export function renderServiceActivationForm(
 
     let busy = false;
 
-    let review = null;
+let review = null;
+
+let simulatedReview = null;
 
 
     const section = el(
@@ -216,7 +218,31 @@ const activate = button(
     }
 
 
-    function updateButtons() {
+function simulationMatchesReview() {
+
+    return Boolean(
+
+        review?.ready &&
+
+        review.validated &&
+
+        simulatedReview &&
+
+        simulatedReview.initialization_id ===
+            review.initialization_id &&
+
+        simulatedReview.updated_at ===
+            review.updated_at &&
+
+        simulatedReview.fingerprint ===
+            review.fingerprint
+
+    );
+
+}
+
+
+function updateButtons() {
 
         back.disabled = busy;
 
@@ -224,6 +250,23 @@ refresh.disabled = busy;
 
 simulate.disabled =
     busy || !review?.validated;
+
+
+activate.disabled =
+    busy || !simulationMatchesReview();
+
+
+activate.title =
+
+    review?.service_status === "active"
+
+        ? "El servicio ya está activo."
+
+        : !simulationMatchesReview()
+
+            ? "Primero valida el borrador y realiza una simulación correcta."
+
+            : "Aplicar definitivamente la situación inicial.";
 
         validate.disabled =
 
@@ -285,7 +328,44 @@ simulate.disabled =
         );
 
 
-        if (review.effective_at) {
+if (review.service_status === "active") {
+
+    content.append(
+
+        el(
+
+            "p",
+
+            "initialization-help",
+
+            "Este resumen corresponde a la situación inicial aplicada, no a los contadores actuales."
+
+        ),
+
+        el(
+
+            "p",
+
+            review.generation_authorized_at
+
+                ? "status-success"
+
+                : "initialization-help",
+
+            review.generation_authorized_at
+
+                ? "Generación automática autorizada."
+
+                : "Generación automática pendiente de autorización."
+
+        )
+
+    );
+
+}
+
+
+if (review.effective_at) {
 
             const date = new Intl.DateTimeFormat(
 
@@ -482,6 +562,8 @@ review.validated
         }
 
 
+simulatedReview = null;
+
 simulationResult.hidden = true;
 
 simulationResult.replaceChildren();
@@ -666,6 +748,8 @@ const previousReview = review;
         return;
     }
 
+    simulatedReview = null;
+
 
     const previousReview = review;
 
@@ -837,7 +921,9 @@ const previousReview = review;
         );
 
 
-        simulationResult.hidden = false;
+simulatedReview = previousReview;
+
+simulationResult.hidden = false;
 
 
         showMessage(
@@ -886,6 +972,207 @@ const previousReview = review;
     }
 
 }
+
+
+async function runActivation() {
+
+    if (
+        busy ||
+        !simulationMatchesReview()
+    ) {
+        return;
+    }
+
+
+    const confirmation = window.prompt(
+
+        "Vas a activar definitivamente el servicio «" +
+
+        review.service_name +
+
+        "».\n\n" +
+
+        "Se aplicarán todos los datos iniciales y los nombramientos pasarán a estar publicados en la aplicación.\n\n" +
+
+        "Esta operación no se puede deshacer desde el asistente.\n\n" +
+
+        "Escribe ACTIVAR para confirmar."
+
+    );
+
+
+    if (confirmation?.trim() !== "ACTIVAR") {
+
+        return;
+
+    }
+
+
+    const previousReview = review;
+
+
+    busy = true;
+
+    setOperationInProgress(true);
+
+    updateButtons();
+
+
+    showMessage(
+        "Activando servicio..."
+    );
+
+
+    try {
+
+        const { data, error } = await supabase.rpc(
+
+            "activate_service",
+
+            {
+
+                target_service_id: serviceId,
+
+                expected_initialization_id:
+                    previousReview.initialization_id,
+
+                expected_updated_at:
+                    previousReview.updated_at,
+
+                expected_fingerprint:
+                    previousReview.fingerprint,
+
+                confirmation_text:
+                    "ACTIVAR"
+
+            }
+
+        );
+
+
+        if (error) throw error;
+
+
+        if (
+
+            !data ||
+
+            data.service_status !== "active" ||
+
+            !data.baseline_id ||
+
+            !data.counts
+
+        ) {
+
+            throw new Error(
+                "No se ha podido confirmar la activación."
+            );
+
+        }
+
+
+        if (!section.isConnected) return;
+
+
+        simulatedReview = null;
+
+        simulationResult.hidden = true;
+
+        simulationResult.replaceChildren();
+
+
+        review = {
+
+            ...previousReview,
+
+            service_status: "active",
+
+            initialization_status: "applied",
+
+            generation_authorized_at: null,
+
+            ready: false,
+
+            validated: false
+
+        };
+
+
+        renderReview();
+
+
+        showMessage(
+
+            "Servicio activado correctamente. La generación automática todavía no está autorizada."
+
+        );
+
+
+    } catch (error) {
+
+        if (!section.isConnected) return;
+
+
+        simulatedReview = null;
+
+        review = null;
+
+
+        simulationResult.hidden = true;
+
+        simulationResult.replaceChildren();
+
+
+        content.replaceChildren(
+
+            el(
+
+                "p",
+
+                "",
+
+                "Actualiza la comprobación para conocer el estado real del servicio antes de volver a intentarlo."
+
+            )
+
+        );
+
+
+        showMessage(
+
+            getInitializationErrorMessage(error),
+
+            true
+
+        );
+
+
+    } finally {
+
+        busy = false;
+
+
+        if (section.isConnected) {
+
+            setOperationInProgress(false);
+
+            updateButtons();
+
+        }
+
+    }
+
+}
+
+
+activate.addEventListener(
+
+    "click",
+
+    () => void runActivation()
+
+);
 
 
 simulate.addEventListener(
