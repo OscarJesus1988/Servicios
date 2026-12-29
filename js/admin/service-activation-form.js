@@ -97,9 +97,17 @@ export function renderServiceActivationForm(
     );
 
 
-    const message = el("p");
+    const simulationResult = el(
+    "div",
+    "initialization-panel"
+);
 
-    message.setAttribute("role", "status");
+simulationResult.hidden = true;
+
+
+const message = el("p");
+
+message.setAttribute("role", "status");
 
 
     const actions = el(
@@ -131,9 +139,13 @@ export function renderServiceActivationForm(
     );
 
 
-    const activate = button(
-        "Activar servicio"
-    );
+   const simulate = button(
+    "Simular activación"
+);
+
+const activate = button(
+    "Activar servicio"
+);
 
     activate.disabled = true;
 
@@ -141,21 +153,23 @@ export function renderServiceActivationForm(
         "La aplicación definitiva aún no está habilitada.";
 
 
-    actions.append(
-        back,
-        refresh,
-        validate,
-        activate
-    );
+   actions.append(
+    back,
+    refresh,
+    validate,
+    simulate,
+    activate
+);
 
 
     section.append(
-        heading,
-        description,
-        content,
-        message,
-        actions
-    );
+    heading,
+    description,
+    content,
+    simulationResult,
+    message,
+    actions
+);
 
 
     container.replaceChildren(section);
@@ -206,7 +220,10 @@ export function renderServiceActivationForm(
 
         back.disabled = busy;
 
-        refresh.disabled = busy;
+refresh.disabled = busy;
+
+simulate.disabled =
+    busy || !review?.validated;
 
         validate.disabled =
 
@@ -465,7 +482,12 @@ review.validated
         }
 
 
-        const previousReview = review;
+simulationResult.hidden = true;
+
+simulationResult.replaceChildren();
+
+
+const previousReview = review;
 
 
         busy = true;
@@ -638,10 +660,247 @@ review.validated
     });
 
 
-    refresh.addEventListener(
-        "click",
-        () => void run()
+    async function runSimulation() {
+
+    if (busy || !review?.validated) {
+        return;
+    }
+
+
+    const previousReview = review;
+
+
+    busy = true;
+
+    setOperationInProgress(true);
+
+    updateButtons();
+
+
+    simulationResult.hidden = true;
+
+    simulationResult.replaceChildren();
+
+
+    showMessage(
+        "Simulando la activación..."
     );
+
+
+    try {
+
+        const { data, error } = await supabase.rpc(
+
+            "simulate_service_activation",
+
+            {
+
+                target_service_id: serviceId,
+
+                expected_initialization_id:
+                    previousReview.initialization_id,
+
+                expected_updated_at:
+                    previousReview.updated_at,
+
+                expected_fingerprint:
+                    previousReview.fingerprint
+
+            }
+
+        );
+
+
+        if (error) throw error;
+
+
+        if (
+
+            !data ||
+
+            data.simulated !== true ||
+
+            data.rollback_confirmed !== true ||
+
+            data.service_status !== "draft" ||
+
+            !data.counts
+
+        ) {
+
+            throw new Error(
+                "No se ha podido confirmar la simulación."
+            );
+
+        }
+
+
+        if (!section.isConnected) return;
+
+
+        const simulationCounts = [
+
+            ["counters", "Contadores aplicados"],
+
+            ["rotations", "Rotaciones aplicadas"],
+
+            ["debts", "Deudas incorporadas"],
+
+            ["recoveries", "Recuperaciones incorporadas"],
+
+            ["periods", "Periodos incorporados"],
+
+            ["appointments", "Nombramientos incorporados"],
+
+            ["scheduled_debts", "Deudas reservadas"],
+
+            ["scheduled_recoveries", "Recuperaciones reservadas"],
+
+            ["planned_recoveries", "Recuperaciones futuras previstas"]
+
+        ];
+
+
+        simulationResult.append(
+
+            el(
+                "h3",
+                "",
+                "Resultado de la simulación"
+            )
+
+        );
+
+
+        const wrapper = el(
+            "div",
+            "initialization-table-wrapper"
+        );
+
+
+        const table = el(
+
+            "table",
+
+            "initialization-table activation-summary-table"
+
+        );
+
+
+        const body = el("tbody");
+
+
+        for (const [key, label] of simulationCounts) {
+
+            const row = el("tr");
+
+            const name = el("th", "", label);
+
+            name.scope = "row";
+
+            row.append(
+
+                name,
+
+                el(
+                    "td",
+                    "",
+                    String(data.counts[key] ?? "—")
+                )
+
+            );
+
+            body.append(row);
+
+        }
+
+
+        table.append(body);
+
+        wrapper.append(table);
+
+        simulationResult.append(wrapper);
+
+
+        simulationResult.append(
+
+            el(
+
+                "p",
+
+                "status-success activation-review-success",
+
+                "Simulación correcta. Todos los cambios se han revertido y el servicio sigue en borrador."
+
+            )
+
+        );
+
+
+        simulationResult.hidden = false;
+
+
+        showMessage(
+            "La simulación ha terminado correctamente."
+        );
+
+
+    } catch (error) {
+
+        if (!section.isConnected) return;
+
+
+        review = null;
+
+
+        content.replaceChildren(
+
+            el(
+                "p",
+                "",
+                "Actualiza la comprobación antes de volver a simular."
+            )
+
+        );
+
+
+        showMessage(
+            getInitializationErrorMessage(error),
+            true
+        );
+
+
+    } finally {
+
+        busy = false;
+
+
+        if (section.isConnected) {
+
+            setOperationInProgress(false);
+
+            updateButtons();
+
+        }
+
+    }
+
+}
+
+
+simulate.addEventListener(
+
+    "click",
+
+    () => void runSimulation()
+
+);
+
+
+refresh.addEventListener(
+    "click",
+    () => void run()
+);
 
 
     validate.addEventListener(
