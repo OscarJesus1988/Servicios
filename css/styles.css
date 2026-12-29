@@ -3273,3 +3273,334 @@ button.initialization-tab-active.initialization-tab-error {
     }
 
 }
+
+/* ==========================================
+   GESTION DE DEDUCCIONES
+   ========================================== */
+
+.deduction-toolbar {
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+
+}
+
+.deduction-toolbar h2 {
+
+    flex: 1 1 180px;
+    margin: 0;
+
+}
+
+.deduction-toolbar button {
+
+    width: auto;
+    font-size: 13px;
+
+}
+
+.deduction-filter {
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0;
+    font-size: 14px;
+    font-weight: bold;
+
+}
+
+.deduction-filter select,
+.deduction-field input,
+.deduction-field select,
+.deduction-field textarea {
+
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--color-text);
+    font-size: 14px;
+    padding: 12px;
+    min-height: 44px;
+
+}
+
+.deduction-table {
+
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+
+}
+
+.deduction-table th {
+
+    background: #e2e8f0;
+    color: var(--color-primary);
+
+}
+
+.deduction-table th,
+.deduction-table td {
+
+    text-align: left;
+    vertical-align: middle;
+    padding: 12px;
+    border-bottom: 1px solid var(--color-border);
+    overflow-wrap: anywhere;
+
+}
+
+.deduction-status {
+
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+
+}
+
+.deduction-status-approved {
+
+    color: #991b1b;
+    background: #fee2e2;
+
+}
+
+.deduction-status-pending {
+
+    color: #9a3412;
+    background: #ffedd5;
+
+}
+
+.deduction-status-denied {
+
+    color: white;
+    background: #000000;
+
+}
+
+.deduction-status-cancelled {
+
+    color: #475569;
+    background: #e2e8f0;
+
+}
+
+.deduction-row-actions {
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+}
+
+.deduction-row-actions button {
+
+    width: auto;
+    min-height: 36px;
+    font-size: 12px;
+    padding: 8px 12px;
+
+}
+
+.deduction-cancel-button {
+
+    background: #fee2e2;
+    color: #991b1b;
+
+}
+
+.deduction-cancel-button:hover {
+
+    background: #fecaca;
+
+}
+
+.deduction-editor {
+
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+
+}
+
+.deduction-editor h3 {
+
+    margin: 0;
+    color: var(--color-primary);
+
+}
+
+.deduction-personnel {
+
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+
+}
+
+.deduction-personnel legend {
+
+    color: var(--color-primary);
+    font-weight: bold;
+
+}
+
+.deduction-personnel strong {
+
+    display: block;
+    margin-bottom: 10px;
+
+}
+
+.deduction-choices {
+
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(150px, 1fr)
+    );
+    gap: 10px;
+    margin-bottom: 20px;
+
+}
+
+.deduction-choice {
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    padding: 8px;
+
+}
+
+.deduction-choice input {
+
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--color-primary);
+
+}
+
+.deduction-fields-grid {
+
+    display: grid;
+    grid-template-columns: repeat(
+        2, minmax(0, 1fr)
+    );
+    gap: 16px;
+
+}
+
+.deduction-field {
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+}
+
+.deduction-field label {
+
+    font-size: 14px;
+    font-weight: bold;
+
+}
+
+.deduction-field textarea {
+
+    resize: vertical;
+    min-height: 80px;
+
+}
+
+.deduction-field-error {
+
+    color: var(--color-error);
+    font-size: 13px;
+
+}
+
+.deduction-field-error:empty {
+
+    display: none;
+
+}
+
+.deduction-field [aria-invalid="true"] {
+
+    border-color: var(--color-error);
+    background: #fef2f2;
+
+}
+
+.deduction-review:not(:empty) {
+
+    background: #f8fafc;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 14px;
+
+}
+
+.schedule-deduction-approved {
+
+    background: var(--color-deduction-approved);
+    color: white;
+
+}
+
+.schedule-deduction-pending {
+
+    background: var(--color-deduction-pending);
+    color: #431407;
+
+}
+
+.schedule-deduction-denied {
+
+    background: var(--color-deduction-denied);
+    color: white;
+
+}
+
+@media (max-width: 600px) {
+
+    .deduction-fields-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .deduction-editor {
+
+        padding: 12px;
+
+    }
+
+    .deduction-toolbar button {
+
+        flex: 1 1 40%;
+
+    }
+
+    .deduction-table {
+
+        min-width: 750px;
+
+    }
+
+}
