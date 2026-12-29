@@ -635,22 +635,10 @@ export async function renderServiceSchedule(container) {
         "schedule-actions"
     );
 
-    const previous = element(
-        "button",
-        "secondary-button",
-        "← Anterior"
-    );
-
     const today = element(
         "button",
         "secondary-button",
         "Hoy"
-    );
-
-    const next = element(
-        "button",
-        "secondary-button",
-        "Siguiente →"
     );
 
     const refresh = element(
@@ -659,19 +647,17 @@ export async function renderServiceSchedule(container) {
         "Actualizar"
     );
 
-    [previous, today, next, refresh]
-        .forEach(button => {
+   [today, refresh]
+    .forEach(button => {
 
-            button.type = "button";
+        button.type = "button";
 
-        });
+    });
 
-    actions.append(
-        previous,
-        today,
-        next,
-        refresh
-    );
+actions.append(
+    today,
+    refresh
+);
 
     toolbar.append(
         serviceField,
@@ -781,38 +767,7 @@ export async function renderServiceSchedule(container) {
 
         }
     );
-
-
-    previous.addEventListener(
-        "click",
-        () => {
-
-            startDate = addDays(
-                startDate,
-                -VISIBLE_DAYS
-            );
-
-            loadSchedule();
-
-        }
-    );
-
-
-    next.addEventListener(
-        "click",
-        () => {
-
-            startDate = addDays(
-                startDate,
-                VISIBLE_DAYS
-            );
-
-            loadSchedule();
-
-        }
-    );
-
-
+    
     today.addEventListener(
         "click",
         () => {
