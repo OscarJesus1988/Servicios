@@ -20,6 +20,10 @@ import {
 } from "./management.js";
 
 import {
+    renderServiceSchedule
+} from "./service-schedule.js";
+
+import {
     getNavigationState,
     updateNavigationState,
     clearNavigationProtection
@@ -133,7 +137,15 @@ export function mountAdminPanel(container) {
             }
 
 
-            if (sectionId === "management") {
+if (sectionId === "schedule") {
+
+    await renderServiceSchedule(sectionContent);
+
+    return;
+
+}
+
+if (sectionId === "management") {
 
                 const state = restoreCurrentSection
 
