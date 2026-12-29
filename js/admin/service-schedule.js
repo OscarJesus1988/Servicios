@@ -2,6 +2,10 @@ import { supabase } from "../supabase.js";
 
 import { getServices } from "./services.js";
 
+import {
+    renderAdminDeductions
+} from "./admin-deductions.js";
+
 const VISIBLE_DAYS = 21;
 
 
@@ -166,25 +170,52 @@ async function getSchedule(
         VISIBLE_DAYS - 1
     );
 
-    const { data, error } = await supabase.rpc(
+    const args = {
 
-        "get_admin_service_schedule",
+        target_service_id: serviceId,
 
-        {
-            target_service_id: serviceId,
-            first_date: firstDate,
-            last_date: lastDate
-        }
+        first_date: firstDate,
 
-    );
+        last_date: lastDate
+
+    };
+
+    const [
+
+        { data, error },
+
+        { data: deductions, error: deductionError }
+
+    ] = await Promise.all([
+
+        supabase.rpc(
+            "get_admin_service_schedule",
+            args
+        ),
+
+        supabase.rpc(
+            "get_admin_schedule_deductions",
+            args
+        )
+
+    ]);
 
     if (error) throw error;
 
+    if (deductionError) throw deductionError;
+
     if (
+
         !data ||
+
         data.service_id !== serviceId ||
+
         !Array.isArray(data.members) ||
-        !Array.isArray(data.periods)
+
+        !Array.isArray(data.periods) ||
+
+        !Array.isArray(deductions)
+
     ) {
 
         throw new Error(
@@ -193,7 +224,13 @@ async function getSchedule(
 
     }
 
-    return data;
+    return {
+
+        ...data,
+
+        deductions
+
+    };
 
 }
 
@@ -222,10 +259,28 @@ function createLegend() {
         ),
 
         element(
-            "span",
-            "schedule-chip schedule-confirmed",
-            "Confirmado"
-        )
+    "span",
+    "schedule-chip schedule-confirmed",
+    "Confirmado"
+),
+
+element(
+    "span",
+    "schedule-chip schedule-deduction-approved",
+    "Deducción aprobada"
+),
+
+element(
+    "span",
+    "schedule-chip schedule-deduction-pending",
+    "Deducción pendiente"
+),
+
+element(
+    "span",
+    "schedule-chip schedule-deduction-denied",
+    "Deducción denegada"
+)
 
     );
 
@@ -483,13 +538,65 @@ function renderScheduleTable(
 
                 });
 
-                if (!cell.children.length) {
+                const deductionStatuses = new Set(
 
-                    cell.classList.add(
-                        "schedule-empty"
-                    );
+    data.deductions
 
-                }
+        .filter(deduction =>
+
+            deduction.member_id === member.id &&
+
+            deduction.start_date <= date &&
+
+            (
+
+                deduction.end_date === null ||
+
+                deduction.end_date >= date
+
+            )
+
+        )
+
+        .map(deduction => deduction.status)
+
+);
+
+const deductionLabels = {
+
+    approved: "Deducción",
+
+    pending: "Pendiente",
+
+    denied: "Denegada"
+
+};
+
+for (const status of deductionStatuses) {
+
+    cell.appendChild(
+
+        element(
+
+            "div",
+
+            "schedule-chip schedule-deduction-" + status,
+
+            deductionLabels[status] ?? status
+
+        )
+
+    );
+
+}
+
+if (!cell.children.length) {
+
+    cell.classList.add(
+        "schedule-empty"
+    );
+
+}
 
                 row.appendChild(cell);
 
@@ -647,7 +754,13 @@ export async function renderServiceSchedule(container) {
         "Actualizar"
     );
 
-   [today, refresh]
+  const manageDeductions = element(
+    "button",
+    "",
+    "Gestionar deducciones"
+);
+
+[today, refresh, manageDeductions]
     .forEach(button => {
 
         button.type = "button";
@@ -656,7 +769,8 @@ export async function renderServiceSchedule(container) {
 
 actions.append(
     today,
-    refresh
+    refresh,
+    manageDeductions
 );
 
     toolbar.append(
@@ -793,6 +907,8 @@ actions.append(
     );
 
 
+    async function showCalendar() {
+
     container.replaceChildren(
 
         heading,
@@ -808,5 +924,39 @@ actions.append(
     );
 
     await loadSchedule();
+
+}
+
+manageDeductions.addEventListener(
+    "click",
+    async () => {
+
+        const selected = services.find(
+
+            service =>
+                service.id === serviceSelect.value
+
+        );
+
+        if (!selected) return;
+
+        requestId++;
+
+        await renderAdminDeductions(
+
+            container,
+
+            selected.id,
+
+            selected.name,
+
+            showCalendar
+
+        );
+
+    }
+);
+
+await showCalendar();
 
 }
