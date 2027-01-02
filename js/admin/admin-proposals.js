@@ -59,17 +59,13 @@ function dateTime(value, timezone) {
     };
 
     try {
-
         return new Intl.DateTimeFormat("es-ES", options)
             .format(date).replace(",", "");
-
     } catch {
-
         return new Intl.DateTimeFormat("es-ES", {
             ...options,
             timeZone: "Europe/Madrid"
         }).format(date).replace(",", "");
-
     }
 }
 
@@ -95,6 +91,10 @@ function messageFor(error) {
         return "Los datos han cambiado. Actualiza y vuelve a intentarlo.";
     }
 
+    if (error?.code === "55P03" || error?.code === "57014") {
+        return "Hay otra operación en curso. Actualiza la propuesta antes de volver a intentarlo.";
+    }
+
     const message = error?.message ?? "";
 
     if ([
@@ -103,16 +103,13 @@ function messageFor(error) {
         "La propuesta no existe",
         "Esta propuesta ya no se puede descartar"
     ].some(prefix => message.startsWith(prefix))) {
-
         return readable(message);
-
     }
 
     return "No se ha podido confirmar la operación. Actualiza antes de volver a intentarlo.";
 }
 
 async function rpc(name, args) {
-
     const { data, error } = await supabase.rpc(name, args);
 
     if (error) throw error;
@@ -132,11 +129,9 @@ function table(headers) {
     const row = el("tr");
 
     for (const name of headers) {
-
         const th = el("th", "", name);
         th.scope = "col";
         row.append(th);
-
     }
 
     head.append(row);
@@ -179,7 +174,6 @@ function summaryCards(summary = {}) {
         );
 
         grid.append(card);
-
     }
 
     return grid;
@@ -194,13 +188,9 @@ export function renderAdminProposals(
 ) {
 
     const section = el("section", "proposal-section");
-
     const heading = el("h2", "", "Propuestas de nombramiento");
-
     const subtitle = el("p", "schedule-range", serviceName);
-
     const content = el("div", "proposal-content");
-
     const notice = el("p", "proposal-notice");
 
     notice.setAttribute("role", "status");
@@ -218,12 +208,15 @@ export function renderAdminProposals(
         "proposal-discard-button"
     );
 
+    const publish = button("Publicar cuadrante", "");
+
     actions.append(
         back,
         listButton,
         refresh,
         discard,
-        generate
+        generate,
+        publish
     );
 
     section.append(
@@ -273,10 +266,18 @@ export function renderAdminProposals(
 
         discard.disabled = loading || busy;
 
+        publish.hidden =
+            detail?.status !== "pending_review";
+
+        publish.disabled =
+            loading ||
+            busy ||
+            detail?.publication_check?.ready !== true ||
+            detail?.is_stale === true ||
+            detail?.has_started_periods === true;
+
         for (const control of content.querySelectorAll("button")) {
-
             control.disabled = loading || busy;
-
         }
 
     }
@@ -296,7 +297,6 @@ export function renderAdminProposals(
             );
 
             return;
-
         }
 
         const current = items.find(p =>
@@ -307,7 +307,6 @@ export function renderAdminProposals(
         if (current) {
 
             const card = el("article", "proposal-card");
-
             const top = el("div", "proposal-card-heading");
 
             top.append(
@@ -317,20 +316,13 @@ export function renderAdminProposals(
 
             card.append(
                 top,
-
                 el(
                     "p",
                     "proposal-meta",
-                    dateTime(
-                        current.forecast_start,
-                        serviceTimezone
-                    ) + " – " +
-                    dateTime(
-                        current.forecast_end,
-                        serviceTimezone
-                    )
+                    dateTime(current.forecast_start, serviceTimezone) +
+                    " – " +
+                    dateTime(current.forecast_end, serviceTimezone)
                 ),
-
                 summaryCards(current.summary)
             );
 
@@ -353,7 +345,6 @@ export function renderAdminProposals(
             );
 
             card.append(review);
-
             content.append(card);
 
         }
@@ -379,11 +370,9 @@ export function renderAdminProposals(
             const row = el("tr");
 
             const status = el("td");
-
             status.append(statusBadge(item.status));
 
             const controls = el("td");
-
             const view = button("Ver");
 
             view.addEventListener("click", () =>
@@ -393,43 +382,28 @@ export function renderAdminProposals(
             controls.append(view);
 
             row.append(
-
                 el(
                     "td",
                     "",
-                    dateTime(
-                        item.generated_at,
-                        serviceTimezone
-                    )
+                    dateTime(item.generated_at, serviceTimezone)
                 ),
-
                 el(
                     "td",
                     "",
-                    dateTime(
-                        item.forecast_start,
-                        serviceTimezone
-                    ) + " – " +
-                    dateTime(
-                        item.forecast_end,
-                        serviceTimezone
-                    )
+                    dateTime(item.forecast_start, serviceTimezone) +
+                    " – " +
+                    dateTime(item.forecast_end, serviceTimezone)
                 ),
-
                 status,
-
                 el(
                     "td",
                     "",
                     String(item.summary?.proposed ?? "—")
                 ),
-
                 controls
-
             );
 
             body.append(row);
-
         }
 
         content.append(wrapper);
@@ -450,7 +424,6 @@ export function renderAdminProposals(
         content.replaceChildren();
 
         const schedule = detail.proposed_schedule ?? {};
-
         const timezone = schedule.timezone || serviceTimezone;
 
         const periods = Array.isArray(schedule.periods)
@@ -458,7 +431,6 @@ export function renderAdminProposals(
             : [];
 
         const box = el("article", "proposal-card");
-
         const top = el("div", "proposal-card-heading");
 
         top.append(
@@ -467,9 +439,7 @@ export function renderAdminProposals(
         );
 
         box.append(
-
             top,
-
             el(
                 "p",
                 "proposal-meta",
@@ -477,16 +447,13 @@ export function renderAdminProposals(
                 " – " +
                 dateTime(detail.forecast_end, timezone)
             ),
-
             el(
                 "p",
                 "proposal-meta",
                 "Generada el " +
                 dateTime(detail.generated_at, timezone)
             ),
-
             summaryCards(detail.validation_results)
-
         );
 
         if (["pending_review", "blocked"].includes(detail.status)) {
@@ -525,6 +492,41 @@ export function renderAdminProposals(
 
         }
 
+        if (detail.status === "pending_review") {
+
+            const check = detail.publication_check;
+
+            box.append(
+                el(
+                    "p",
+                    "proposal-notice proposal-notice-" +
+                        (check?.ready === true
+                            ? "success"
+                            : "warning"),
+
+                    check?.ready === true
+                        ? "Propuesta preparada para publicar."
+                        : readable(
+                            check?.message ||
+                            "No se ha podido comprobar si la propuesta se puede publicar."
+                        )
+                )
+            );
+
+        }
+
+        if (detail.status === "published") {
+
+            box.append(
+                el(
+                    "p",
+                    "proposal-notice proposal-notice-success",
+                    "Los nombramientos nuevos ya se han incorporado al cuadrante."
+                )
+            );
+
+        }
+
         content.append(box);
 
         const { wrapper, body } = table([
@@ -543,10 +545,9 @@ export function renderAdminProposals(
 
             const proposal = period.proposal ?? {};
 
-            const appointments =
-                Array.isArray(period.appointments)
-                    ? period.appointments
-                    : [];
+            const appointments = Array.isArray(period.appointments)
+                ? period.appointments
+                : [];
 
             const holder = appointments.find(
                 a => a.role === "holder"
@@ -561,11 +562,9 @@ export function renderAdminProposals(
             const row = el(
                 "tr",
                 "proposal-period-" +
-                    (
-                        Object.hasOwn(PERIOD_STATUS, state)
-                            ? state
-                            : "unknown"
-                    )
+                    (Object.hasOwn(PERIOD_STATUS, state)
+                        ? state
+                        : "unknown")
             );
 
             const holderName =
@@ -581,55 +580,50 @@ export function renderAdminProposals(
                 holder?.assignment_reason?.assignment_kind;
 
             row.append(
-
                 el(
                     "td",
                     "",
                     period.type_name || "Servicio"
                 ),
-
                 el(
                     "td",
                     "",
                     dateTime(period.starts_at, timezone)
                 ),
-
                 el(
                     "td",
                     "",
                     dateTime(period.ends_at, timezone)
                 ),
-
                 el(
                     "td",
                     "proposal-person",
                     holderName +
-                    (
-                        proposal.holder_group === "extraordinary"
-                            ? " (Ext.)"
-                            : ""
-                    )
+                    (proposal.holder_group === "extraordinary"
+                        ? " (Ext.)"
+                        : "")
                 ),
-
                 el(
                     "td",
                     "proposal-person",
                     backupName +
-                    (
-                        proposal.backup_group === "extraordinary"
-                            ? " (Ext.)"
-                            : ""
-                    )
+                    (proposal.backup_group === "extraordinary"
+                        ? " (Ext.)"
+                        : "")
                 ),
-
-                el("td", "", KIND[kind] || "—"),
-
                 el(
                     "td",
                     "",
-                    PERIOD_STATUS[state] || "Revisar"
+                    KIND[kind] || "—"
+                ),
+                el(
+                    "td",
+                    "",
+                    detail.status === "published" &&
+                    state === "proposed"
+                        ? "Publicado"
+                        : PERIOD_STATUS[state] || "Revisar"
                 )
-
             );
 
             body.append(row);
@@ -637,19 +631,12 @@ export function renderAdminProposals(
             for (const turn of proposal.skipped_turns ?? []) {
 
                 skipped.push(
-
                     memberName(turn.member_id) + " · " +
-
                     (period.type_name || "Servicio") + " · " +
-
                     dateTime(period.starts_at, timezone) + " · " +
-
-                    (
-                        turn.qualified_absence
-                            ? "Ausencia prolongada: reconocimiento previsto"
-                            : "Recuperación prevista por ausencia"
-                    )
-
+                    (turn.qualified_absence
+                        ? "Ausencia prolongada: reconocimiento previsto"
+                        : "Recuperación prevista por ausencia")
                 );
 
             }
@@ -687,51 +674,34 @@ export function renderAdminProposals(
             panel.append(el("h3", "", title));
 
             for (const message of messages) {
-
-                list.append(
-                    el("li", "", readable(message))
-                );
-
+                list.append(el("li", "", readable(message)));
             }
 
             panel.append(list);
-
             content.append(panel);
 
         }
 
         appendMessages(
-
             "Incidencias que impiden continuar",
-
             (detail.blockers ?? [])
                 .filter(b => !b.resolved_at)
                 .map(b => b.description),
-
             "error"
-
         );
 
         appendMessages(
-
             "Avisos",
-
             (detail.warnings ?? [])
                 .map(w => w.message)
                 .filter(Boolean),
-
             "warning"
-
         );
 
         appendMessages(
-
             "Recuperaciones y reconocimientos previstos",
-
             skipped,
-
             "info"
-
         );
 
     }
@@ -772,7 +742,6 @@ export function renderAdminProposals(
             }
 
             items = data;
-
             listReady = true;
 
             renderList();
@@ -794,11 +763,8 @@ export function renderAdminProposals(
                 section.isConnected &&
                 request === requestId
             ) {
-
                 loading = false;
-
                 updateButtons();
-
             }
 
         }
@@ -839,10 +805,42 @@ export function renderAdminProposals(
                 data.id !== id ||
                 data.service_id !== serviceId
             ) {
-
                 throw new Error("Respuesta incorrecta");
+            }
+
+            if (data.status === "pending_review") {
+
+                try {
+
+                    const check = await rpc(
+                        "check_admin_schedule_proposal_publication",
+                        {
+                            target_proposal_id: id
+                        }
+                    );
+
+                    if (typeof check.ready !== "boolean") {
+                        throw new Error("Respuesta incorrecta");
+                    }
+
+                    data.publication_check = check;
+
+                } catch {
+
+                    data.publication_check = {
+                        ready: false,
+                        message:
+                            "No se ha podido comprobar la publicación. Pulsa Actualizar."
+                    };
+
+                }
 
             }
+
+            if (
+                !section.isConnected ||
+                request !== requestId
+            ) return;
 
             detail = data;
 
@@ -889,7 +887,6 @@ export function renderAdminProposals(
         setOperationInProgress(true);
 
         notify();
-
         updateButtons();
 
         try {
@@ -899,9 +896,7 @@ export function renderAdminProposals(
         } catch (error) {
 
             if (section.isConnected) {
-
                 notify(messageFor(error), "error");
-
             }
 
         } finally {
@@ -943,7 +938,6 @@ export function renderAdminProposals(
         if (busy || loading) return;
 
         if (selectedId) loadDetail(selectedId);
-
         else loadList();
 
     });
@@ -953,11 +947,8 @@ export function renderAdminProposals(
         if (busy || loading) return;
 
         const confirmed = window.confirm(
-
             "Se guardará una nueva propuesta y se sustituirá la anterior si existe. " +
-
             "El cuadrante publicado no cambiará. ¿Continuar?"
-
         );
 
         if (!confirmed) return;
@@ -982,17 +973,13 @@ export function renderAdminProposals(
                 }
 
                 notify(
-
                     data.status === "blocked"
-
                         ? "Propuesta guardada con incidencias. Revisa los detalles."
-
                         : "Propuesta guardada correctamente. No se ha publicado.",
 
                     data.status === "blocked"
                         ? "warning"
                         : "success"
-
                 );
 
                 await loadDetail(data.id, true);
@@ -1014,9 +1001,7 @@ export function renderAdminProposals(
         const id = detail.id;
 
         if (!window.confirm(
-
             "¿Descartar esta propuesta? El cuadrante publicado no se modificará."
-
         )) return;
 
         runMutation(async () => {
@@ -1034,6 +1019,87 @@ export function renderAdminProposals(
             notify("Propuesta descartada correctamente.");
 
             await loadList(true);
+
+        });
+
+    });
+
+    publish.addEventListener("click", () => {
+
+        if (
+            busy ||
+            loading ||
+            detail?.status !== "pending_review" ||
+            detail.publication_check?.ready !== true ||
+            detail.is_stale ||
+            detail.has_started_periods
+        ) return;
+
+        const id = detail.id;
+
+        const count = detail.validation_results?.proposed;
+
+        if (!window.confirm(
+
+            "Se publicarán " + count +
+            " periodos nuevos, cada uno con titular e imaginaria. " +
+
+            "Los periodos que ya estaban publicados se conservarán. " +
+
+            "Esta publicación no se puede deshacer desde esta pantalla. " +
+
+            "¿Quieres publicar el cuadrante?"
+
+        )) return;
+
+        runMutation(async () => {
+
+            publish.textContent = "Publicando…";
+
+            try {
+
+                const data = await rpc(
+                    "publish_admin_schedule_proposal",
+                    {
+                        target_proposal_id: id
+                    }
+                );
+
+                if (!section.isConnected) return;
+
+                if (
+                    data.id !== id ||
+                    data.status !== "published"
+                ) {
+                    throw new Error("Respuesta incorrecta");
+                }
+
+                notify(
+                    "Cuadrante publicado correctamente. " +
+                    "Nuevos periodos: " +
+                    data.new_periods +
+                    "."
+                );
+
+                await loadDetail(id, true);
+
+            } catch (error) {
+
+                if (!section.isConnected) return;
+
+                await loadDetail(id);
+
+                if (section.isConnected) {
+
+                    notify(messageFor(error), "error");
+
+                }
+
+            } finally {
+
+                publish.textContent = "Publicar cuadrante";
+
+            }
 
         });
 
