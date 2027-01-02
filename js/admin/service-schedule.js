@@ -6,6 +6,10 @@ import {
     renderAdminDeductions
 } from "./admin-deductions.js";
 
+import {
+    renderAdminProposals
+} from "./admin-proposals.js";
+
 const VISIBLE_DAYS = 21;
 
 
@@ -760,7 +764,13 @@ export async function renderServiceSchedule(container) {
     "Gestionar deducciones"
 );
 
-[today, refresh, manageDeductions]
+const manageProposals = element(
+    "button",
+    "",
+    "Propuestas"
+);
+
+[today, refresh, manageDeductions, manageProposals]
     .forEach(button => {
 
         button.type = "button";
@@ -770,7 +780,8 @@ export async function renderServiceSchedule(container) {
 actions.append(
     today,
     refresh,
-    manageDeductions
+    manageDeductions,
+    manageProposals
 );
 
     toolbar.append(
@@ -951,6 +962,34 @@ manageDeductions.addEventListener(
             selected.name,
 
             showCalendar
+
+        );
+
+    }
+);
+
+manageProposals.addEventListener(
+    "click",
+    () => {
+
+        const selected = services.find(
+
+            service =>
+                service.id === serviceSelect.value
+
+        );
+
+        if (!selected) return;
+
+        requestId++;
+
+        renderAdminProposals(
+
+            container,
+            selected.id,
+            selected.name,
+            showCalendar,
+            selected.timezone
 
         );
 
